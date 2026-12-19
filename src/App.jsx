@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import './App.css'
+import { supabase } from './supabaseClient'
 
 const rappers = [
   {name: "Jay-Z", albums: 13, debut: 1996, gender: "Male", alive: true, type: "Solo"},
@@ -98,6 +99,25 @@ export default function App() {
   const [guesses, setGuesses] = useState(() => loadDailyGuesses())
   const won = guesses.some(g => g.name === target.name)
   const [isPractice, setIsPractice] = useState(false)
+  const [leaderboard, setLeaderBoard] = useState([])
+
+  async function fecthLeaderboard() {
+    const {data, error} = await supabase
+      .from('scores')
+      .select('*')
+      .order('score', {ascending: true})
+      .order('created_at', {ascending: true})
+      .limit(10)
+    if (error) {
+      console.error(error)
+    } else {
+      setLeaderBoard(data)
+    }
+  }
+
+  useEffect(() => {
+    fecthLeaderboard()
+  }, [])
 
   useEffect(() => {
     if (!isPractice) {
@@ -186,6 +206,22 @@ export default function App() {
           ))}
         </div>
       )}
+
+      <div className='leaderboard'>
+        <h2>Leaderboard</h2>
+        {
+          leaderboard.length === 0 ? (
+            <p>No scores yet. Be the first</p>
+          ) : (
+            leaderboard.map((entry, index) => (
+              <div className='leaderboard-row' key={entry.id}>
+                <span>{index + 1}</span>
+                <span>{entry.name}</span>
+                <span>{entry.score} {entry.score === 1 ? 'guess' : 'guesses'}</span>
+              </div>
+            ))
+          )}
+      </div>
     </div>
   )
 }

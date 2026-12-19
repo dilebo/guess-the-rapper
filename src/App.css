@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&display=swap');
+
 * {box-sizing: border-box;}
 
 body {
@@ -149,3 +151,44 @@ button {
   cursor: pointer;
 }
 button:hover {background: #4ade80;}
+
+.leaderboard {
+  max-width: 500px;
+  margin: 32px auto 0;
+  background: #1a1a1a;
+  border-radius: 16px;
+  padding: 20px 24px;
+}
+
+.leaderboard h2 {
+  font-family: 'Sora', sans-serif;
+  margin: 0 0 16px;
+  font-size: 20px;
+}
+
+.leaderboard-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 0;
+  border-top: 1px solid #2a2a2a;
+}
+
+.leaderboard-row span:first-child {
+  width: 28px;
+  color: #888;
+  font-weight: 700;
+}
+
+.leaderboard-row span:nth-child(2) {
+  flex: 1;
+  text-align: left;
+  font-family: 'Sora', sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.leaderboard-row span:last-child {
+  font-weight: 700;
+  color: #1ed760;
+}
