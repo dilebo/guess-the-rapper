@@ -150,12 +150,14 @@ export default function App() {
         <div className='search-box'>
           <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Type a rapper's name..."
            style={{width: '100%', padding: 12, fontSize: 18}}/>
-          {suggestions.map(r => (
-            <div key={r.name} onClick={() => makeGuesses(r)} 
-            className='suggestion'>
-              {r.name}
-            </div>
-          ))}
+          <div className='suggestions'>
+            {suggestions.slice(0, 6).map(r => (
+              <div key={r.name} onClick={() => makeGuesses(r)} 
+              className='suggestion'>
+                {r.name}
+              </div>
+            ))}
+          </div>
         </div>
       )}
 
