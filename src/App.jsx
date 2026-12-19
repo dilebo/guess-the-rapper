@@ -172,9 +172,8 @@ export default function App() {
 
           {guesses.map(g => (
             <div className='row' key={g.name}>
-              <div className='cell name'>
+              <div className='cell name' title={g.name}>
                 <RapperPic name={g.name}/>
-                <span>{g.name}</span>
               </div>
               <div className={`cell ${getColor(g.albums, target.albums)}`}>{g.albums}{getArrow(g.albums, target.albums)}</div>
               <div className={`cell ${getColor(g.debut, target.debut)}`}>{g.debut}{getArrow(g.debut, target.debut)}</div>
