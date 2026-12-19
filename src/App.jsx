@@ -1,0 +1,192 @@
+import { useEffect, useState } from 'react'
+import './App.css'
+
+const rappers = [
+  {name: "Jay-Z", albums: 13, debut: 1996, gender: "Male", alive: true, type: "Solo"},
+  {name: "Eminem", albums: 12, debut: 1996, gender: "Male", alive: true, type: "Solo"},
+  {name: "Nas", albums: 17, debut: 1994, gender: "Male", alive: true, type: "Solo"},
+  {name: "Tupac", albums: 5, debut: 1991, gender: "Male", alive: false, type: "Solo"},
+  {name: "The Notorious B.I.G.", albums: 2, debut: 1994, gender: "Male", alive: false, type: "Solo"},
+  {name: "Snoop Dogg", albums: 19, debut: 1993, gender: "Male", alive: true, type: "Solo"},
+  {name: "Lil Wayne", albums: 14, debut: 1999, gender: "Male", alive: true, type: "Solo"},
+  {name: "Kanye West", albums: 10, debut: 2004, gender: "Male", alive: true, type: "Solo"},
+  {name: "Drake", albums: 8, debut: 2010, gender: "Male", alive: true, type: "Solo"},
+  {name: "Kendrick Lamar", albums: 6, debut: 2011, gender: "Male", alive: true, type: "Solo"},
+  {name: "Nicki Minaj", albums: 5, debut: 2010, gender: "Female", alive: true, type: "Solo"},
+  {name: "Cardi B", albums: 2, debut: 2018, gender: "Female", alive: true, type: "Solo"},
+  {name: "Megan Thee Stallion", albums: 3, debut: 2020, gender: "Female", alive: true, type: "Solo"},
+  {name: "Lauryn Hill", albums: 1, debut: 1998, gender: "Female", alive: true, type: "Solo"},
+  {name: "Missy Elliot", albums: 6, debut: 1997, gender: "Female", alive: true, type: "Solo"},
+  {name: "The Fugees", albums: 2, debut: 1994, gender: "Both", alive: true, type: "Group"},
+  {name: "Outkast", albums: 6, debut: 1994, gender: "Male", alive: true, type: "Group"},
+  {name: "Wu-Tang Clan", albums: 7, debut: 1993, gender: "Male", alive: true, type: "Group"},
+  {name: "A Tribe Called Quest", albums: 6, debut: 1990, gender: "Male", alive: true, type: "Group"},
+  {name: "Run-DMC", albums: 7, debut: 1984, gender: "Male", alive: true, type: "Group"},
+]
+
+function getColor(guessValue, targetValue){
+  if (guessValue === targetValue) return 'green'
+  if (guessValue === 'Both' || targetValue === 'Both') return 'yellow'
+  return 'red'
+}
+
+function getArrow(guessValue, targetValue){
+  if (guessValue === targetValue) return ''
+  return targetValue > guessValue ? ' ⬆️' : ' ⬇️'
+}
+
+function RapperPic({name}) {
+  const photoOverrides = {
+    "The Notorious B.I.G." : "https://thumb.wikimedia.org/wikipedia/en/thumb/8/8c/Biggie_Smalls_1997.jpg/250px-Biggie_Smalls_1997.jpg"
+  }
+
+  const [src, setSrc] = useState(photoOverrides[name] || null)
+
+  const wikiTitles = {
+    "Tupac": "Tupac Shakur",
+    "Kanye West": "Ye (rapper)",
+    "The Fugees": "Fugees",
+    "Outkast": "Outkast",
+    "Drake": "Drake (rapper)",
+    "The Notorious B.I.G.": "The Notorious B.I.G.",
+  }
+
+  useEffect(() => {
+    if (photoOverrides[name]) return
+    const title = (wikiTitles[name] || name).replaceAll(' ', '_')
+    fetch(`https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(title)}&prop=pageimages&piprop=thumbnail&format=json&pithumbsize=200&redirects=1&origin=*`)
+      .then(res => res.json())
+      .then(data => {
+        const page = Object.values(data.query.pages)[0]
+        if (page.thumbnail) setSrc(page.thumbnail.source)
+      })
+    .catch(() => {})
+  }, [name])
+
+  if (!src) return <div className='rapper-pic fallback'>{name[0]}</div>
+  return <img src={src} alt={name} className='rapper-pic' />
+}
+
+function getDailyRapper() {
+  const today = new Date()
+  const dateString = `${today.getFullYear()}-${today.getMonth() + 1}-${today.getDate()}`
+
+  let hash = 0
+  for (let i =0; i < dateString.length; i++) {
+    hash = (hash * 31 + dateString.charCodeAt(i)) >>> 0
+  }
+
+  return rappers[hash % rappers.length]
+}
+
+function getTodayKey() {
+  const today = new Date()
+  return `${today.getFullYear()}-${today.getMonth() + 1}-${today.getDate()}`
+}
+
+function loadDailyGuesses() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('dailyGame'))
+    if (saved && saved.date === getTodayKey() && Array.isArray(saved.guesses)) return saved.guesses
+  } catch {}
+  return []
+}
+
+export default function App() {
+  const [target, setTarget] = useState(() => getDailyRapper())
+  const [search, setSearch] = useState('')
+  const [guesses, setGuesses] = useState(() => loadDailyGuesses())
+  const won = guesses.some(g => g.name === target.name)
+  const [isPractice, setIsPractice] = useState(false)
+
+  useEffect(() => {
+    if (!isPractice) {
+      localStorage.setItem('dailyGame', JSON.stringify({
+        date: getTodayKey(),
+        guesses: guesses
+      }))
+    }
+  }, [guesses, isPractice])
+
+  const suggestions = rappers.filter(r => 
+    r.name.toLowerCase().includes(search.toLowerCase()) &&
+    search.length > 0 &&
+    !guesses.some(g => g.name === r.name)
+  )
+
+  function makeGuesses(rapper) {
+    setGuesses([rapper, ...guesses])
+    setSearch('')
+  }
+
+  function newGame() {
+    setTarget(rappers[Math.floor(Math.random() * rappers.length)])
+    setGuesses([])
+    setSearch('')
+    setIsPractice(true)
+  }
+
+  function backToDaily() {
+    setTarget(getDailyRapper())
+    setGuesses(loadDailyGuesses())
+    setIsPractice(false)
+  }
+
+  return(
+    <div className='container'>
+      <h1>GUESS THE RAPPER</h1>
+      {won ? (
+        <div>
+          <h2>You got it in {guesses.length} guesses! It was {target.name}</h2>
+          <button onClick={newGame}>
+            {isPractice ? "Play Again" : "Practice Mode"}
+          </button>
+          {isPractice && (
+            <button onClick={backToDaily}>Back to Daily</button>
+          )}
+          <p>{isPractice ? "Practice Mode" : "Daily Rapper"}</p>
+        </div>
+      ) : (
+        <div className='search-box'>
+          <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Type a rapper's name..."
+           style={{width: '100%', padding: 12, fontSize: 18}}/>
+          {suggestions.map(r => (
+            <div key={r.name} onClick={() => makeGuesses(r)} 
+            className='suggestion'>
+              {r.name}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {guesses.length > 0 && (
+        <div className='board'>
+          <div className='row header'>
+            <div>Rapper</div>
+            <div>Albums</div>
+            <div>Debut</div>
+            <div>Gender</div>
+            <div>Alive</div>
+            <div>Type</div>
+          </div>
+
+          {guesses.map(g => (
+            <div className='row' key={g.name}>
+              <div className='cell name'>
+                <RapperPic name={g.name}/>
+                <span>{g.name}</span>
+              </div>
+              <div className={`cell ${getColor(g.albums, target.albums)}`}>{g.albums}{getArrow(g.albums, target.albums)}</div>
+              <div className={`cell ${getColor(g.debut, target.debut)}`}>{g.debut}{getArrow(g.debut, target.debut)}</div>
+              <div className={`cell ${getColor(g.gender, target.gender)}`}>{g.gender}</div>
+              <div className={`cell ${getColor(g.alive, target.alive)}`}>{g.alive ? 'Yes' : 'No'}</div>
+              <div className={`cell ${getColor(g.type, target.type)}`}>{g.type}</div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+
