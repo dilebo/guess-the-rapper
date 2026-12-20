@@ -103,6 +103,51 @@ export default function App() {
   const [user, setUser] = useState(null)
   const [email, setEmail] = useState('')
   const [authMessage, setAuthMessage] = useState('')
+  const [profile, setProfile] = useState(null)
+  const [usernameInput, setUsernameInput] = useState('')
+  const [profileMessage, setProfileMessage] = useState('')
+  const [scoreMessage, setScoreMessage] = useState('')
+
+  function pointsFor(guessCount) {
+    return [50, 40, 30, 20, 10, 5][guessCount - 1] ?? 0
+  }
+
+  async function submitScore(points, guessCount, playedOn) {
+    const {error} = await supabase.from('scores').upsert(
+      {
+        user_id: user.id,
+        mode: 'rapper',
+        points,
+        guesses: guessCount,
+        played_on: playedOn,
+      },
+      { onConflict: 'user_id, mode, played_on', ignoreDuplicates: true }
+    )
+    if (!error) {
+      setScoreMessage(`Score saved: ${points} points.`)
+      fecthLeaderboard()
+    }
+  }
+
+  useEffect(() => {
+    if (!won || isPractice) return
+    const points = pointsFor(guesses.length)
+    const playedOn = new Date().toLocaleDateString('en-CA')
+
+    if (user && profile) {
+      submitScore(points, guesses.length, playedOn)
+    } else {
+      localStorage.setItem(
+        'pendingScore',
+        JSON.stringify({ points, guesses: guesses.length, playedOn })
+      )
+      setScoreMessage(
+        user
+          ? 'Choose a display name above to save your score.'
+          : 'Log in above to save your score to the leaderboard.' 
+      )
+    }
+  }, [won, isPractice, user, profile])
 
   async function fecthLeaderboard() {
     const {data, error} = await supabase
@@ -166,6 +211,37 @@ export default function App() {
     return () => subscription.unsubscribe()
   }, [])
 
+  useEffect(() => {
+    if(!user) {
+      setProfile(null)
+      return
+    }
+    supabase
+    .from('profiles')
+    .select('*')
+    .eq('id', user.id)
+    .maybeSingle()
+    .then(({ data }) => setProfile(data))
+  }, [user])
+
+  async function saveProfile(e) {
+    e.preventDefault()
+    const {data, error} = await supabase
+      .from('profiles')
+      .insert( {id: user.id, username: usernameInput.trim() })
+      .select()
+      .single()
+
+    if (error) {
+      setProfileMessage(
+        error.code === '23505' ? 'That name is taken.' : 'Could not save. Try again.'
+      )
+      return
+    }
+    setProfile(data)
+    setProfileMessage('')
+  }
+
   async function sendMagicLink(e) {
     e.preventDefault()
     const { error } = await supabase.auth.signInWithOtp({
@@ -180,13 +256,23 @@ export default function App() {
   async function signOut() {
     await supabase.auth.signOut()
   }
+  
+  useEffect(() => {
+    if (!user || !profile) return
+    const pending = localStorage.getItem('pendingScore')
+    if (!pending) return
+    const { points, guesses: g, playedOn } =JSON.parse(pending)
+    localStorage.removeItem('pendingScore')
+    submitScore(points, g, playedOn)
+  }, [user, profile])
 
   return(
     <div className='container'>
       <h1>GUESS THE RAPPER</h1>
       {won ? (
         <div>
-          <h2>You got it in {guesses.length} guesses! It was {target.name}</h2>
+          <h2>You got it in {guesses.length} {guesses.length === 1 ? 'guess' : 'guesses'}! It was {target.name}</h2>
+          {scoreMessage && <p className="auth-message">{scoreMessage}</p>}
           <button onClick={newGame}>
             {isPractice ? "Play Again" : "Practice Mode"}
           </button>
@@ -238,7 +324,21 @@ export default function App() {
 
       {user ? (
         <div className="auth-bar">
-          <span>{user.email}</span>
+          {profile ? (
+            <span>Playin as {profile.username}</span>
+          ) : (
+            <form className="auth-form" onSubmit={saveProfile}>
+              <input
+                value={usernameInput}
+                onChange={(e) => setUsernameInput(e.target.value)}
+                placeholder="Choose a display name"
+                maxLength={20}
+                required
+              />
+              <button type="submit">Save name</button>
+              {profileMessage && <p>{profileMessage}</p>}
+            </form>
+          )}
           <button onClick={signOut}>Log out</button>
         </div>
       ) : (
@@ -254,7 +354,7 @@ export default function App() {
           {authMessage && <p>{authMessage}</p>}
         </form>
       )}
-
+    
       <div className='leaderboard'>
         <h2>Leaderboard</h2>
         {
