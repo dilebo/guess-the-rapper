@@ -100,13 +100,16 @@ export default function App() {
   const won = guesses.some(g => g.name === target.name)
   const [isPractice, setIsPractice] = useState(false)
   const [leaderboard, setLeaderBoard] = useState([])
+  const [user, setUser] = useState(null)
+  const [email, setEmail] = useState('')
+  const [authMessage, setAuthMessage] = useState('')
 
   async function fecthLeaderboard() {
     const {data, error} = await supabase
-      .from('scores')
+      .from('leaderboard')
       .select('*')
-      .order('score', {ascending: true})
-      .order('created_at', {ascending: true})
+      .order('total_points', {ascending: false})
+      .order('days_played', {ascending: true})
       .limit(10)
     if (error) {
       console.error(error)
@@ -150,6 +153,32 @@ export default function App() {
     setTarget(getDailyRapper())
     setGuesses(loadDailyGuesses())
     setIsPractice(false)
+  }
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({data}) => {
+      setUser(data.session?.use ?? null)
+    })
+
+    const { data : { subscription } } = supabase.auth.onAuthStateChange(
+      (_event, session) => setUser(session?.user ?? null)
+    )
+    return () => subscription.unsubscribe()
+  }, [])
+
+  async function sendMagicLink(e) {
+    e.preventDefault()
+    const { error } = await supabase.auth.signInWithOtp({
+      email: email.trim(),
+      options: { emailRedirectTo: window.location.origin },
+    })
+    setAuthMessage(
+      error ? 'Could not send the link. Try again' : 'Check your email for the login link.'
+    )
+  }
+
+  async function signOut() {
+    await supabase.auth.signOut()
   }
 
   return(
@@ -207,6 +236,25 @@ export default function App() {
         </div>
       )}
 
+      {user ? (
+        <div className="auth-bar">
+          <span>{user.email}</span>
+          <button onClick={signOut}>Log out</button>
+        </div>
+      ) : (
+        <form className="auth-form" onSubmit={sendMagicLink}>
+          <input
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="Email for login link"
+            required
+          />
+          <button type="submit">Log in</button>
+          {authMessage && <p>{authMessage}</p>}
+        </form>
+      )}
+
       <div className='leaderboard'>
         <h2>Leaderboard</h2>
         {
@@ -214,10 +262,11 @@ export default function App() {
             <p>No scores yet. Be the first</p>
           ) : (
             leaderboard.map((entry, index) => (
-              <div className='leaderboard-row' key={entry.id}>
-                <span>{index + 1}</span>
-                <span>{entry.name}</span>
-                <span>{entry.score} {entry.score === 1 ? 'guess' : 'guesses'}</span>
+              <div className='leaderboard-row' key={entry.name.toLowerCase()}>
+                <span className="leaderboard-rank">{index + 1}</span>
+                <span className="leaderboard-name">{entry.name}</span>
+                <span className="leaderboard-days">{entry.days_played} {entry.days_played === 1 ? 'day' : 'days'}</span>
+                <span className="leaderboard-score">{entry.total_points} pts</span>
               </div>
             ))
           )}

@@ -192,3 +192,25 @@ button:hover {background: #4ade80;}
   font-weight: 700;
   color: #1ed760;
 }
+
+.leaderboard-days {
+  color: #888;
+  font-size: 0.85rem;
+}
+
+.auth-form, .auth-bar {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: center;
+  align-items: center;
+  margin: 1rem 0;
+  flex-wrap: wrap;
+}
+
+.auth-form input {
+  padding: 0.5rem;
+  border-radius: 6px;
+  border: 1px solid #444;
+  background: #1a1a1a;
+  color: inherit;
+}
