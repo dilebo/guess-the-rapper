@@ -120,6 +120,7 @@ export default function App() {
   const [profileMessage, setProfileMessage] = useState('')
   const [scoreMessage, setScoreMessage] = useState('')
   const [shareMessage, setShareMessage] = useState('')
+  const [showStats, setShowStats] = useState(false)
 
   function pointsFor(guessCount) {
     return [50, 40, 30, 20, 10, 5][guessCount - 1] ?? 0
@@ -334,7 +335,10 @@ async function shareResult() {
 
   return(
     <div className='container'>
-      <h1>GUESS THE RAPPER</h1>
+      <header className='header'>
+        <h1>GUESS THE RAPPER</h1>
+        <button className='stats-button' onClick={() => setShowStats(true)}> {"\u{1F4CA}"} Stats</button>
+      </header>
       {won ? (
         <div>
           <h2>You got it in {guesses.length} {guesses.length === 1 ? 'guess' : 'guesses'}! It was {target.name}</h2>
@@ -440,6 +444,25 @@ async function shareResult() {
             ))
           )}
       </div>
+
+      {showStats && (
+        <div className='modal-overlay' onClick={() => setShowStats(false)}>
+          <div className='modal-panel' onClick={(e) => e.stopPropagation()}>
+            <button className='modal-close' onClick={() => setShowStats(false)}>
+              x
+            </button>
+
+            <h2>Your Stats</h2>
+
+            {user ? (
+              <p>Stats coming here for {user.email}</p>
+            ) : (
+              <p>Log in to track your stats.</p>
+
+            )}
+          </div>
+        </div>
+      )}
     </div>
   )
 }
