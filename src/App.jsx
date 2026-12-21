@@ -124,6 +124,8 @@ export default function App() {
   const [showResult, setShowResult] = useState(false)
   const [showAuth, setShowAuth] = useState(false)
   const [showHelp, setShowHelp] = useState(false)
+  const [statsRows, setStatsRows] = useState([])
+  const [statsLoading, setStatsLoading] = useState(false)
 
   function pointsFor(guessCount) {
     return [50, 40, 30, 20, 10, 5][guessCount - 1] ?? 0
@@ -144,6 +146,23 @@ export default function App() {
       setScoreMessage(`Score saved: ${points} points.`)
       fecthLeaderboard()
     }
+  }
+
+  async function openStats() {
+    setShowStats(true)
+    if (!user) return
+
+    setStatsLoading(true)
+
+    const { data, error } = await supabase
+      .from('scores')
+      .select('points, guesses, played_on')
+      .eq('user_id', user.id)
+      .eq('mode', 'rapper')
+      .order('played_on', { ascending: true})
+
+    if (!error) setStatsRows(data || [])
+    setStatsLoading(false)
   }
 
   useEffect(() => {
@@ -347,6 +366,69 @@ export default function App() {
     }
   }
 
+  const gamesCompleted = statsRows.length
+
+  const averageGuesses = gamesCompleted
+    ? (
+        statsRows.reduce((sum, row) => sum + row.guesses, 0) /
+        gamesCompleted 
+      ).toFixed(1)
+    : '-'
+
+  const bestGame = gamesCompleted
+      ? Math.min(...statsRows.map((row) => row.guesses))
+      : '-'
+
+  const totalPoints = statsRows.reduce((sum, row) => sum + row.points, 0)
+
+  const distribution = [1, 2, 3, 4, 5, 6].map((n) => ({
+    label: n === 6 ? '6+': String(n),
+    count: statsRows.filter((row) =>
+      n === 6 ? row.guesses >= 6 : row.guesses === n
+    ).length,
+  }))
+
+  function dateKey(date) {
+    const year = date.getFullYear()
+    const month = String(date.getMonth() + 1).padStart(2, '0')
+    const day = String(date.getDate()).padStart(2, '0')
+    return `${year}-${month}-${day}`
+  }
+
+  const playedDates = new Set(statsRows.map((row) => row.played_on))
+
+  let currentStreak = 0
+  const cursor = new Date()
+
+  if (!playedDates.has(dateKey(cursor))) {
+    cursor.setDate(cursor.getDate() - 1)
+  }
+
+  while (playedDates.has(dateKey(cursor))) {
+    currentStreak++
+    cursor.setDate(cursor.getDate() -1)
+  }
+
+  let bestStreak = 0
+  let runningStreak = 0
+  let previousDate = null
+
+  for (const row of statsRows) {
+    const date = new Date(`${row.played_on}T00:00:00`)
+
+    if (
+      previousDate &&
+      (date - previousDate) / 86400000 === 1
+    ) {
+      runningStreak++
+    } else {
+      runningStreak = 1
+    }
+
+    bestStreak = Math.max(bestStreak, runningStreak)
+    previousDate = date
+  }
+
   return(
     <div className='container'>
       <header className='site-header'>
@@ -356,7 +438,7 @@ export default function App() {
           </div>
 
           <div className='header-actions'>
-            <button className='stats-button' onClick={() => setShowStats(true)}> {"\u{1F4CA}"} Stats</button>
+            <button className='stats-button' onClick={openStats}> {"\u{1F4CA}"} Stats</button>
             <button className='auth-button' onClick={() => setShowAuth(true)}> 
               {profile ? profile.username : user ? 'Choose name' : 'Log in'}
             </button>
@@ -460,11 +542,70 @@ export default function App() {
 
             <h2>Your Stats</h2>
 
-            {user ? (
-              <p>Stats coming here for {user.email}</p>
+            {!user ? (
+              <>
+                <p>Log in to track your streaks, points and guess history</p>
+                <button
+                  onClick={() => {
+                    setShowStats(false)
+                    setShowAuth(true)
+                  }}
+                >
+                  Log in
+                </button>
+              </>
+            ) : statsLoading ? (
+              <p>Loading your stats...</p>
+            ) : gamesCompleted === 0 ? (
+              <p>No completed games yet. Win today's rapper to start your stats.</p>
             ) : (
-              <p>Log in to track your stats.</p>
+              <>
+                <div className='stat-grid'>
+                  <div className='stat-card'>
+                    <strong>{gamesCompleted}</strong>
+                    <span>Completed</span>
+                  </div>
+                  <div className='stat-card'>
+                    <strong>{currentStreak}</strong>
+                    <span>Current streak</span>
+                  </div>
+                  <div className='stat-card'>
+                    <strong>{bestStreak}</strong>
+                    <span>Best streak</span>
+                  </div>
+                  <div className='stat-card'>
+                    <strong>{averageGuesses}</strong>
+                    <span>Avg guesses</span>
+                  </div>
+                  <div className='stat-card'>
+                    <strong>{bestGame}</strong>
+                    <span>Best game</span>
+                  </div>
+                  <div className='stat-card'>
+                    <strong>{totalPoints}</strong>
+                    <span>Total points</span>
+                  </div>
+                </div>
 
+                <h3>Guess distribution</h3>
+
+                <div className='distribution'>
+                  {distribution.map((item) => (
+                    <div className='distribution-row' key={item.label}>
+                      <span>{item.label}</span>
+                      <div className='distribution-track'>
+                        <div
+                          className='distribution-bar'
+                          style={{
+                            width: `${(item.count / gamesCompleted) * 100}%`,
+                          }}
+                        />
+                      </div>
+                      <span>{item.count}</span>
+                    </div>
+                  ))}
+                </div>
+              </>
             )}
           </div>
         </div>

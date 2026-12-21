@@ -423,3 +423,56 @@ button:hover {background: #4ade80;}
   flex-direction: column;
   gap: 10px;
 }
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.stat-card {
+  padding: 14px 8px;
+  border: 1px solid #444;
+  border-radius: 14px;
+  text-align: center;
+}
+
+.stat-card strong {
+  display: block;
+  font-size: 26px;
+}
+
+.stat-card span {
+  font-size: 12px;
+  opacity: 0.75;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.distribution {
+  display: flex;
+  flex-direction: column;
+  gap: 8px
+}
+
+.distribution-row {
+  display: grid;
+  grid-template-columns: 28px 1fr 28px;
+  align-items: center;
+  gap: 10px;
+}
+
+.distribution-track {
+  height: 18px;
+  background: rgba(0, 0, 0, 0.35);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.distribution-bar {
+  height: 100%;
+  min-width: 0;
+  background: #22c55e;
+  border-radius: 999px;
+}
