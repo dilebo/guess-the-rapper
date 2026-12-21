@@ -36,6 +36,18 @@ function getArrow(guessValue, targetValue){
   return targetValue > guessValue ? ' ⬆️' : ' ⬇️'
 }
 
+function getPoints(guessCount) {
+  if (guessCount <= 1) return 50
+  if (guessCount === 2) return 40
+  if (guessCount === 3) return 30
+  if (guessCount === 4) return 20
+  if (guessCount === 5) return 10
+  if (guessCount === 6) return 5
+  return 0
+}
+
+
+
 function RapperPic({name}) {
   const photoOverrides = {
     "The Notorious B.I.G." : "https://thumb.wikimedia.org/wikipedia/en/thumb/8/8c/Biggie_Smalls_1997.jpg/250px-Biggie_Smalls_1997.jpg"
@@ -107,6 +119,7 @@ export default function App() {
   const [usernameInput, setUsernameInput] = useState('')
   const [profileMessage, setProfileMessage] = useState('')
   const [scoreMessage, setScoreMessage] = useState('')
+  const [shareMessage, setShareMessage] = useState('')
 
   function pointsFor(guessCount) {
     return [50, 40, 30, 20, 10, 5][guessCount - 1] ?? 0
@@ -266,6 +279,59 @@ export default function App() {
     submitScore(points, g, playedOn)
   }, [user, profile])
 
+  function buildShareText() {
+    const emoji = {
+      green: '\u{1F7E9}',
+      yellow: '\u{1F7E8}',
+      red: '\u{1F7E5}',
+    }
+
+    const rows = [...guesses].reverse().map((rapper) => {
+    return [
+      getColor(rapper.albums, target.albums),
+      getColor(rapper.debut, target.debut),
+      getColor(rapper.gender, target.gender),
+      getColor(rapper.alive, target.alive),
+      getColor(rapper.type, target.type),
+    ]
+      .map((color) => emoji[color])
+      .join('')
+  })
+
+  const title = !isPractice
+    ? `Daily Rapper . ${new Date().toLocaleDateString('en-ZA')}`
+    : 'Practice Mode'
+
+    return [
+      title,
+      `Won in ${guesses.length} ${guesses.length === 1 ? 'guess' : 'guesses'} . ${getPoints(guesses.length)} points`,
+      '',
+      ...rows,
+      'Can you beat my score?',
+      window.location.origin + window.location.pathname,
+    ].join('\n')
+  }
+
+async function shareResult() {
+  const text = buildShareText()
+
+  if (navigator.share) {
+    try {
+      await navigator.share({ text })
+      return
+    } catch (error) {
+      if (error.name === 'AbortError') return
+    }
+  }
+
+  try {
+    await navigator.clipboard.writeText(text)
+    setShareMessage('Result copied!')
+  } catch {
+    setShareMessage('Could not copy result.')
+  }
+}
+
   return(
     <div className='container'>
       <h1>GUESS THE RAPPER</h1>
@@ -275,6 +341,9 @@ export default function App() {
           {scoreMessage && <p className="auth-message">{scoreMessage}</p>}
           <button onClick={newGame}>
             {isPractice ? "Play Again" : "Practice Mode"}
+          </button>
+          <button className='share-button' onClick={shareResult}>
+            Share result
           </button>
           {isPractice && (
             <button onClick={backToDaily}>Back to Daily</button>
