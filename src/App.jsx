@@ -121,6 +121,7 @@ export default function App() {
   const [scoreMessage, setScoreMessage] = useState('')
   const [shareMessage, setShareMessage] = useState('')
   const [showStats, setShowStats] = useState(false)
+  const [showResult, setShowResult] = useState(false)
 
   function pointsFor(guessCount) {
     return [50, 40, 30, 20, 10, 5][guessCount - 1] ?? 0
@@ -142,6 +143,15 @@ export default function App() {
       fecthLeaderboard()
     }
   }
+
+  useEffect(() => {
+    if (!won) return
+    const timer = setTimeout(() => {
+      setShowResult(true)
+    }, 800)
+
+    return () => clearTimeout(timer)
+  }, [won])
 
   useEffect(() => {
     if (!won || isPractice) return
@@ -313,47 +323,39 @@ export default function App() {
     ].join('\n')
   }
 
-async function shareResult() {
-  const text = buildShareText()
+  async function shareResult() {
+    const text = buildShareText()
 
-  if (navigator.share) {
+    if (navigator.share) {
+      try {
+        await navigator.share({ text })
+        return
+      } catch (error) {
+        if (error.name === 'AbortError') return
+      }
+    }
+
     try {
-      await navigator.share({ text })
-      return
-    } catch (error) {
-      if (error.name === 'AbortError') return
+      await navigator.clipboard.writeText(text)
+      setShareMessage('Result copied!')
+    } catch {
+      setShareMessage('Could not copy result.')
     }
   }
-
-  try {
-    await navigator.clipboard.writeText(text)
-    setShareMessage('Result copied!')
-  } catch {
-    setShareMessage('Could not copy result.')
-  }
-}
 
   return(
     <div className='container'>
       <header className='header'>
-        <h1>GUESS THE RAPPER</h1>
+        <h1>RAP BATTLE</h1>
         <button className='stats-button' onClick={() => setShowStats(true)}> {"\u{1F4CA}"} Stats</button>
       </header>
+      <h1>GUESS THE RAPPER</h1>
       {won ? (
-        <div>
-          <h2>You got it in {guesses.length} {guesses.length === 1 ? 'guess' : 'guesses'}! It was {target.name}</h2>
-          {scoreMessage && <p className="auth-message">{scoreMessage}</p>}
-          <button onClick={newGame}>
-            {isPractice ? "Play Again" : "Practice Mode"}
+        !showResult && (
+          <button onClick={() => setShowResult(true)}>
+            View Result
           </button>
-          <button className='share-button' onClick={shareResult}>
-            Share result
-          </button>
-          {isPractice && (
-            <button onClick={backToDaily}>Back to Daily</button>
-          )}
-          <p>{isPractice ? "Practice Mode" : "Daily Rapper"}</p>
-        </div>
+        )
       ) : (
         <div className='search-box'>
           <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Type a rapper's name..."
@@ -449,7 +451,7 @@ async function shareResult() {
         <div className='modal-overlay' onClick={() => setShowStats(false)}>
           <div className='modal-panel' onClick={(e) => e.stopPropagation()}>
             <button className='modal-close' onClick={() => setShowStats(false)}>
-              x
+              {'\u2715'}
             </button>
 
             <h2>Your Stats</h2>
@@ -460,6 +462,58 @@ async function shareResult() {
               <p>Log in to track your stats.</p>
 
             )}
+          </div>
+        </div>
+      )}
+
+      {showResult && won && (
+        <div className='modal-overlay' onClick={() => setShowResult(false)}>
+          <div
+            className='modal-panel result-modal'
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              className='modal-close'
+              onClick={() => setShowResult(false)}
+            >
+              {'\u2715'}
+            </button>
+
+            <h2>
+              You got it in {guesses.length}{' '}
+              {guesses.length === 1 ? 'guess' : 'guesses'}! It was <br />{target.name}
+            </h2>
+
+            {scoreMessage && (
+              <p className='auth-message'>{scoreMessage}</p>
+            )}
+
+            <button
+              onClick={() => {
+                setShowResult(false)
+                newGame()
+              }}
+            >
+              {isPractice ? 'Play Again' : 'Practice Mode'}
+            </button>
+
+            <button className='share-button' onClick={shareResult}>
+              Share result
+            </button>
+
+            {isPractice && (
+              <button
+                onClick={() => {
+                  setShowResult(false)
+                  backToDaily()
+                }}
+              >
+                Back to Daily
+              </button>
+            )}
+
+            <p>{isPractice ? 'Practice Mode' : 'Daily Rapper'}</p>
+
           </div>
         </div>
       )}
