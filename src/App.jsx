@@ -122,6 +122,8 @@ export default function App() {
   const [shareMessage, setShareMessage] = useState('')
   const [showStats, setShowStats] = useState(false)
   const [showResult, setShowResult] = useState(false)
+  const [showAuth, setShowAuth] = useState(false)
+  const [showHelp, setShowHelp] = useState(false)
 
   function pointsFor(guessCount) {
     return [50, 40, 30, 20, 10, 5][guessCount - 1] ?? 0
@@ -263,6 +265,7 @@ export default function App() {
       return
     }
     setProfile(data)
+    setShowAuth(false)
     setProfileMessage('')
   }
 
@@ -279,6 +282,7 @@ export default function App() {
 
   async function signOut() {
     await supabase.auth.signOut()
+    setShowAuth(false)
   }
   
   useEffect(() => {
@@ -345,11 +349,33 @@ export default function App() {
 
   return(
     <div className='container'>
-      <header className='header'>
-        <h1>RAP BATTLE</h1>
-        <button className='stats-button' onClick={() => setShowStats(true)}> {"\u{1F4CA}"} Stats</button>
+      <header className='site-header'>
+        <div className='header-top'>
+          <div className='brand'>
+            RAP BATTLE
+          </div>
+
+          <div className='header-actions'>
+            <button className='stats-button' onClick={() => setShowStats(true)}> {"\u{1F4CA}"} Stats</button>
+            <button className='auth-button' onClick={() => setShowAuth(true)}> 
+              {profile ? profile.username : user ? 'Choose name' : 'Log in'}
+            </button>
+          </div>
+        </div>
+
+        <nav className='mode-tabs'>
+          <button className='mode-tab active' aria-current="page">
+            Rapper
+          </button>
+          <button className='mode-tab' disabled>
+            Album Cover
+          </button>
+          <button className='mode-tab' disabled>
+            Lyric
+          </button>
+        </nav>
       </header>
-      <h1>GUESS THE RAPPER</h1>
+
       {won ? (
         !showResult && (
           <button onClick={() => setShowResult(true)}>
@@ -358,13 +384,24 @@ export default function App() {
         )
       ) : (
         <div className='search-box'>
-          <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Type a rapper's name..."
-           style={{width: '100%', padding: 12, fontSize: 18}}/>
+          <div className='search-input-wrap'>  
+            <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Type a rapper's name..."
+          />
+
+            <button
+              className='help-button'
+              onClick={() => setShowHelp(true)}
+              aria-label='How to play'
+            >
+              ?
+            </button>
+          </div>
+
           <div className='suggestions'>
             {suggestions.slice(0, 6).map(r => (
               <div key={r.name} onClick={() => makeGuesses(r)} 
               className='suggestion'>
-                {r.name}
+                  {r.name}
               </div>
             ))}
           </div>
@@ -373,7 +410,7 @@ export default function App() {
 
       {guesses.length > 0 && (
         <div className='board'>
-          <div className='row header'>
+          <div className='row labels'>
             <div>Rapper</div>
             <div>Albums</div>
             <div>Debut</div>
@@ -395,39 +432,6 @@ export default function App() {
             </div>
           ))}
         </div>
-      )}
-
-      {user ? (
-        <div className="auth-bar">
-          {profile ? (
-            <span>Playin as {profile.username}</span>
-          ) : (
-            <form className="auth-form" onSubmit={saveProfile}>
-              <input
-                value={usernameInput}
-                onChange={(e) => setUsernameInput(e.target.value)}
-                placeholder="Choose a display name"
-                maxLength={20}
-                required
-              />
-              <button type="submit">Save name</button>
-              {profileMessage && <p>{profileMessage}</p>}
-            </form>
-          )}
-          <button onClick={signOut}>Log out</button>
-        </div>
-      ) : (
-        <form className="auth-form" onSubmit={sendMagicLink}>
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="Email for login link"
-            required
-          />
-          <button type="submit">Log in</button>
-          {authMessage && <p>{authMessage}</p>}
-        </form>
       )}
     
       <div className='leaderboard'>
@@ -464,6 +468,134 @@ export default function App() {
             )}
           </div>
         </div>
+      )}
+
+      {showAuth && (
+        <div className='modal-overlay' onClick={() => setShowAuth(false)}>
+          <div
+            className='modal-panel auth-modal'
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              className='modal-close'
+              onClick={() => setShowAuth(false)}
+            >
+              {'\u2715'}
+            </button>
+
+            <h2>{user ? 'Your account' : 'Log in'}</h2>
+
+            {user ? (
+              <div className="auth-bar">
+                {profile ? (
+                  <span>Playing as {profile.username}</span>
+                ) : (
+                  <form className="auth-form" onSubmit={saveProfile}>
+                    <input
+                      value={usernameInput}
+                      onChange={(e) => setUsernameInput(e.target.value)}
+                      placeholder="Choose a display name"
+                      maxLength={20}
+                      required
+                    />
+                    <button type="submit">Save name</button>
+                    {profileMessage && <p>{profileMessage}</p>}
+                  </form>
+                )}
+                <button onClick={signOut}>Log out</button>
+              </div>
+              ) : (
+                <form className="auth-form" onSubmit={sendMagicLink}>
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="Email for login link"
+                    required
+                  />
+                  <button type="submit">Log in</button>
+                  {authMessage && <p>{authMessage}</p>}
+                </form>
+              )}
+
+          </div>
+        </div>
+      )}
+
+      {showHelp && (
+        <div className="modal-overlay" onClick={() => setShowHelp(false)}>
+         <div
+            className="modal-panel help-modal"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              className="modal-close"
+              onClick={() => setShowHelp(false)}
+              >
+              {'\u2715'}
+            </button>
+
+            <h2>How to Play</h2>
+
+            <p>
+              Guess the mystery rapper. Every guess reveals clues comparing
+              that rapper to the answer. There is no guess limit, so keep
+              going until you get it.
+            </p>
+
+            <h3>What the clues mean</h3>
+
+            <ul>
+              <li>
+                <strong>Albums:</strong> how many studio albums they have
+                released. Mixtapes, EPs, and features do not count.
+              </li>
+              <li>
+                <strong>Gender:</strong> male, female, or both for groups
+                with both male and female members.
+              </li>
+              <li>
+                <strong>Debut:</strong> the year they released their first
+                studio album, not their first song or mixtape.
+              </li>
+              <li>
+                <strong>Type:</strong> solo artist, duo or group. Members
+                and their groups are separate entries, so guessing Outkast
+                when the answer is André 3000 gives red for Type, because a
+                group is not a solo artist.
+              </li>
+            </ul>
+
+            <h3>Reading the colours</h3>
+
+            <ul>
+              <li>
+                <strong>Green</strong> means an exact match.
+              </li>
+              <li>
+                <strong>Yellow</strong> only happens for Gender. It means a
+                partial match, for example guessing a male rapper when the
+                answer is a group with both male and female members.
+              </li>
+              <li>
+                <strong>Red</strong> means no match.
+              </li>
+              <li>
+                <strong>{'\u2191'}</strong> means the answer is higher: more
+                albums, or a later debut year.
+              </li>
+              <li>
+                <strong>{'\u2193'}</strong> means the answer is lower: fewer
+                albums, or an earlier debut year.
+              </li>
+            </ul>
+
+            <p>
+              A new rapper drops every day. Practice Mode gives you random
+              rappers whenever you want.
+            </p>
+        </div>
+      </div>
       )}
 
       {showResult && won && (
