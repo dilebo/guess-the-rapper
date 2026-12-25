@@ -23,6 +23,73 @@ const rappers = [
   {name: "Wu-Tang Clan", albums: 7, debut: 1993, gender: "Male", alive: true, type: "Group"},
   {name: "A Tribe Called Quest", albums: 6, debut: 1990, gender: "Male", alive: true, type: "Group"},
   {name: "Run-DMC", albums: 7, debut: 1984, gender: "Male", alive: true, type: "Group"},
+  {name: "Ice Cube", albums: 10, debut: 1990, gender: "Male", alive: true, type: "Solo" },
+  {name: "Dr. Dre", albums: 3, debut: 1992, gender: "Male", alive: true, type: "Solo" },
+  {name: "LL Cool J", albums: 14, debut: 1985, gender: "Male", alive: true, type: "Solo" },
+  {name: "50 Cent", albums: 5, debut: 2003, gender: "Male", alive: true, type: "Solo" },
+  {name: "Ludacris", albums: 9, debut: 2000, gender: "Male", alive: true, type: "Solo" },
+  {name: "T.I.", albums: 11, debut: 2001, gender: "Male", alive: true, type: "Solo" },
+  {name: "Rick Ross", albums: 11, debut: 2006, gender: "Male", alive: true, type: "Solo" },
+  {name: "DMX", albums: 8, debut: 1998, gender: "Male", alive: false, type: "Solo" },
+  {name: "Busta Rhymes", albums: 11, debut: 1996, gender: "Male", alive: true, type: "Solo" },
+  {name: "Common", albums: 14, debut: 1992, gender: "Male", alive: true, type: "Solo" },
+  {name: "Method Man", albums: 5, debut: 1994, gender: "Male", alive: true, type: "Solo" },
+  {name: "Redman", albums: 8, debut: 1992, gender: "Male", alive: true, type: "Solo" },
+  {name: "J. Cole", albums: 6, debut: 2011, gender: "Male", alive: true, type: "Solo" },
+  {name: "Tyler, The Creator", albums: 8, debut: 2011, gender: "Male", alive: true, type: "Solo" },
+  {name: "Travis Scott", albums: 4, debut: 2015, gender: "Male", alive: true, type: "Solo" },
+  {name: "Future", albums: 9, debut: 2012, gender: "Male", alive: true, type: "Solo" },
+  {name: "A$AP Rocky", albums: 4, debut: 2013, gender: "Male", alive: true, type: "Solo" },
+  {name: "Wiz Khalifa", albums: 7, debut: 2006, gender: "Male", alive: true, type: "Solo" },
+  {name: "Childish Gambino", albums: 5, debut: 2011, gender: "Male", alive: true, type: "Solo" },
+  {name: "Chance the Rapper", albums: 2, debut: 2019, gender: "Male", alive: true, type: "Solo" },
+  {name: "Mac Miller", albums: 6, debut: 2011, gender: "Male", alive: false, type: "Solo" },
+  {name: "Juice WRLD", albums: 5, debut: 2018, gender: "Male", alive: false, type: "Solo" },
+  {name: "XXXTentacion", albums: 4, debut: 2017, gender: "Male", alive: false, type: "Solo" },
+  {name: "Pop Smoke", albums: 2, debut: 2020, gender: "Male", alive: false, type: "Solo" },
+  {name: "Lil Uzi Vert", albums: 3, debut: 2017, gender: "Male", alive: true, type: "Solo" },
+  {name: "Playboi Carti", albums: 3, debut: 2018, gender: "Male", alive: true, type: "Solo" },
+  {name: "DaBaby", albums: 4, debut: 2019, gender: "Male", alive: true, type: "Solo" },
+  {name: "Pusha T", albums: 4, debut: 2013, gender: "Male", alive: true, type: "Solo" },
+  {name: "Doja Cat", albums: 5, debut: 2018, gender: "Female", alive: true, type: "Solo" },
+  {name: "Lizzo", albums: 4, debut: 2013, gender: "Female", alive: true, type: "Solo" },
+  {name: "Queen Latifah", albums: 7, debut: 1989, gender: "Female", alive: true, type: "Solo" },
+  {name: "MC Lyte", albums: 8, debut: 1988, gender: "Female", alive: true, type: "Solo" },
+  {name: "Beastie Boys", albums: 8, debut: 1986, gender: "Male", alive: false, type: "Group" },
+  {name: "Public Enemy", albums: 15, debut: 1987, gender: "Male", alive: true, type: "Group" },
+  {name: "N.W.A", albums: 2, debut: 1988, gender: "Male", alive: true, type: "Group" },
+  {name: "Salt-N-Pepa", albums: 5, debut: 1986, gender: "Female", alive: true, type: "Group" },
+  {name: "Bone Thugs-N-Harmony", albums: 10, debut: 1994, gender: "Male", alive: true, type: "Group" },
+  {name: "Cypress Hill", albums: 10, debut: 1991, gender: "Male", alive: true, type: "Group" },
+  {name: "De La Soul", albums: 9, debut: 1989, gender: "Male", alive: false, type: "Group" },
+  {name: "Mobb Deep", albums: 9, debut: 1993, gender: "Male", alive: false, type: "Group" },
+]
+
+const albums = [
+{title: "Illmatic", artist: "Nas", year: 1994, wiki: "Illmatic" },
+{title: "Ready to Die", artist: "The Notorious B.I.G.", year: 1994, wiki: "Ready to Die" },
+{title: "The Chronic", artist: "Dr. Dre", year: 1992, wiki: "The Chronic" },
+{title: "Doggystyle", artist: "Snoop Dogg", year: 1993, wiki: "Doggystyle" },
+{title: "Enter the Wu-Tang (36 Chambers)", artist: "Wu-Tang Clan", year: 1993, wiki: "Enter the Wu-Tang (36 Chambers)" },
+{title: "Reasonable Doubt", artist: "Jay-Z", year: 1996, wiki: "Reasonable Doubt (album)" },
+{title: "The Blueprint", artist: "Jay-Z", year: 2001, wiki: "The Blueprint" },
+{title: "All Eyez on Me", artist: "Tupac", year: 1996, wiki: "All Eyez on Me" },
+{title: "The Marshall Mathers LP", artist: "Eminem", year: 2000, wiki: "The Marshall Mathers LP" },
+{title: "Get Rich or Die Tryin'", artist: "50 Cent", year: 2003, wiki: "Get Rich or Die Tryin'" },
+{title: "My Beautiful Dark Twisted Fantasy", artist: "Kanye West", year: 2010, wiki: "My Beautiful Dark Twisted Fantasy" },
+{title: "good kid, m.A.A.d city", artist: "Kendrick Lamar", year: 2012, wiki: "Good Kid, M.A.A.D City" },
+{title: "To Pimp a Butterfly", artist: "Kendrick Lamar", year: 2015, wiki: "To Pimp a Butterfly" },
+{title: "DAMN.", artist: "Kendrick Lamar", year: 2017, wiki: "Damn (album)" },
+{title: "The Low End Theory", artist: "A Tribe Called Quest", year: 1991, wiki: "The Low End Theory" },
+{title: "Straight Outta Compton", artist: "N.W.A", year: 1988, wiki: "Straight Outta Compton" },
+{title: "Paid in Full", artist: "Eric B. & Rakim", year: 1987, wiki: "Paid in Full (album)" },
+{title: "Licensed to Ill", artist: "Beastie Boys", year: 1986, wiki: "Licensed to Ill" },
+{title: "Aquemini", artist: "Outkast", year: 1998, wiki: "Aquemini" },
+{title: "The Miseducation of Lauryn Hill", artist: "Lauryn Hill", year: 1998, wiki: "The Miseducation of Lauryn Hill" },
+{itle: "Supa Dupa Fly", artist: "Missy Elliott", year: 1997, wiki: "Supa Dupa Fly" },
+{title: "Pink Friday", artist: "Nicki Minaj", year: 2010, wiki: "Pink Friday" },
+{title: "Astroworld", artist: "Travis Scott", year: 2018, wiki: "Astroworld (album)" },
+{title: "IGOR", artist: "Tyler, The Creator", year: 2019, wiki: "Igor (album)" },
 ]
 
 function getColor(guessValue, targetValue){
@@ -50,7 +117,8 @@ function getPoints(guessCount) {
 
 function RapperPic({name}) {
   const photoOverrides = {
-    "The Notorious B.I.G." : "https://thumb.wikimedia.org/wikipedia/en/thumb/8/8c/Biggie_Smalls_1997.jpg/250px-Biggie_Smalls_1997.jpg"
+    "The Notorious B.I.G." : "https://thumb.wikimedia.org/wikipedia/en/thumb/8/8c/Biggie_Smalls_1997.jpg/250px-Biggie_Smalls_1997.jpg",
+    "Dr. Dre" : "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Dr._Dre_in_2026_%28cropped%29_2.jpg/250px-Dr._Dre_in_2026_%28cropped%29_2.jpg"
   }
 
   const [src, setSrc] = useState(photoOverrides[name] || null)
@@ -62,6 +130,8 @@ function RapperPic({name}) {
     "Outkast": "Outkast",
     "Drake": "Drake (rapper)",
     "The Notorious B.I.G.": "The Notorious B.I.G.",
+    "Common" : "Common (rapper)",
+    "Redman" : "Redman (rapper)",
   }
 
   useEffect(() => {
@@ -105,7 +175,149 @@ function loadDailyGuesses() {
   return []
 }
 
+function AlbumPic({ album, blur }) {
+  const [src, setSrc] = useState(null)
+
+  useEffect(() => {
+    setSrc(null)
+    const title = encodeURIComponent(album.wiki.replaceAll(' ', '_'))
+    fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${title}`)
+      .then(res => res.json())
+      .then(data => {
+        setSrc(data.thumbnail?.source || data.originalimage?.source || null)
+      })
+      .catch(() => setSrc(null))
+  }, [album])
+
+  if (!src) return <div className="album-cover album-cover-loading">Loading cover...</div>
+
+  return (
+    <img
+      className="album-cover"
+      src={src}
+      alt="Blurred album cover"
+      style={{ filter: `blur(${blur}px)`,
+      transform: blur > 0 ? 'scale(1.06)' : 'scale(1)' }}
+    />
+  )  
+}
+
+const albumPool = albums.filter(a => a?.title)
+
+function getDateKey() {
+  const now = new Date()
+  return `${now.getUTCFullYear()}-${now.getUTCMonth() + 1}-${now.getUTCDate()})`
+}
+
+function getDailyAlbum() {
+  const now = new Date()
+  const days = Math.floor(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()) / 86400000)
+  const index = ((days * 2654435761) >>> 0) % albumPool.length
+  return albumPool[index]
+}
+
+function AlbumCoverGame() {
+  const [target] = useState(() => getDailyAlbum())
+  const [search, setSearch] = useState('')
+  const [guesses, setGuesses] = useState(() => {
+    try{
+      const saved = localStorage.getItem(`album-daily-${getDateKey()}`)
+      return saved ? JSON.parse(saved) : []
+    } catch {
+      return []
+    }
+  })
+
+  useEffect(() => {
+    localStorage.setItem(`album-daily-${getDateKey()}`, JSON.stringify(guesses))
+  }, [guesses])
+
+  const won = guesses.includes(target.title)
+  const lost = !won && guesses.length >= 5
+  const over = won || lost
+  const wrong = guesses.filter(g => g !== target.title).length
+  const blur = over ? 0 : [26, 20, 14, 8, 4][guesses.length]
+
+  const suggestions = albums.filter(a =>
+    a?.title &&
+    search.length > 0 &&
+    a.title.toLowerCase().includes(search.toLowerCase()) &&
+    !guesses.includes(a.title)
+  ).slice(0, 6)
+
+  function makeGuess(album) {
+    if (over) return
+    setGuesses([...guesses, album.title])
+    setSearch('')
+  }
+
+  return (
+    <>
+      <div className="album-cover-wrap">
+        <AlbumPic album={target} blur={blur} />
+      </div>
+
+      <p className="album-status">
+        {over
+          ? won
+            ? `You got it in ${guesses.length}!`
+            : 'Out of guesses'
+          : `Guess ${guesses.length + 1} of 5`}
+      </p>
+
+      {wrong >= 3 && <p className="album-hint">Hint: The artist is {target.artist}</p>}
+      {wrong >= 4 && <p className="album-hint">Hint: Released {target.year}</p>}
+
+      {over ? (
+        <div className="album-result">
+          <h3>{target.title}</h3>
+          <p>{target.artist} . {target.year}</p>
+          <p>Come back tomorrow for a new cover</p>
+        </div>
+      ) : (
+        <section className="search-box">
+          <input
+            className="search-input"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Type an album title..."
+            autoComplete="off"
+          />
+          {suggestions.length > 0 && (
+            <div className="suggestions">
+              {suggestions.map(a => (
+                <button
+                  key={a.title}
+                  type="button"
+                  className="suggestion-item"
+                  onClick={() => makeGuess(a)}
+                >
+                  <span>{a.title}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+
+      {guesses.length > 0 && (
+        <div className="album-guesses">
+          {guesses.map(g => (
+            <p 
+              key={g} 
+              className={g === target.title ? 'album-guess correct' : 'album-guess'}
+            >
+              {g === target.title ? '+' : 'x'} {g}
+            </p>
+          ))}
+        </div>
+      )}
+    </>
+  )
+}
+
 export default function App() {
+  const [mode, setMode] = useState('rapper')
   const [target, setTarget] = useState(() => getDailyRapper())
   const [search, setSearch] = useState('')
   const [guesses, setGuesses] = useState(() => loadDailyGuesses())
@@ -437,101 +649,125 @@ export default function App() {
             RAP BATTLE
           </div>
 
+        <nav className='mode-tabs'>
+          <a 
+            href='/rapper' 
+            className={mode === 'rapper' ? 'mode-tab active' : 'mode-tab'}
+            aria-current={mode === 'rapper' ? 'page' : undefined}
+            onClick={(e) => {e.preventDefault(); setMode('rapper') }}>
+            Rapper
+          </a>
+
+          <a 
+            href='/album-cover' 
+            className={mode === 'album' ? 'mode-tab active' : 'mode-tab'}
+            aria-current={mode === 'album' ? 'page' : undefined}
+            onClick={(e) => {e.preventDefault(); setMode('album') }}>
+            Album Cover
+          </a>
+
+          <a href='/lyric' 
+            className='mode-tab disabled' 
+            aria-disabled="true" 
+            onClick={(e) => e.preventDefault()}>
+            Lyric
+          </a>
+        </nav>
+
           <div className='header-actions'>
             <button className='stats-button' onClick={openStats}> {"\u{1F4CA}"} Stats</button>
             <button className='auth-button' onClick={() => setShowAuth(true)}> 
               {profile ? profile.username : user ? 'Choose name' : 'Log in'}
             </button>
           </div>
-        </div>
-
-        <nav className='mode-tabs'>
-          <button className='mode-tab active' aria-current="page">
-            Rapper
-          </button>
-          <button className='mode-tab' disabled>
-            Album Cover
-          </button>
-          <button className='mode-tab' disabled>
-            Lyric
-          </button>
-        </nav>
+        </div>       
       </header>
 
-      {won ? (
-        !showResult && (
-          <button onClick={() => setShowResult(true)}>
-            View Result
-          </button>
-        )
-      ) : (
-        <div className='search-box'>
-          <div className='search-input-wrap'>  
-            <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Type a rapper's name..."
-          />
-
-            <button
-              className='help-button'
-              onClick={() => setShowHelp(true)}
-              aria-label='How to play'
-            >
-              ?
-            </button>
-          </div>
-
-          <div className='suggestions'>
-            {suggestions.slice(0, 6).map(r => (
-              <div key={r.name} onClick={() => makeGuesses(r)} 
-              className='suggestion'>
-                  {r.name}
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {guesses.length > 0 && (
-        <div className='board'>
-          <div className='row labels'>
-            <div>Rapper</div>
-            <div>Albums</div>
-            <div>Debut</div>
-            <div>Gender</div>
-            <div>Alive</div>
-            <div>Type</div>
-          </div>
-
-          {guesses.map(g => (
-            <div className='row' key={g.name}>
-              <div className='cell name' title={g.name}>
-                <RapperPic name={g.name}/>
-              </div>
-              <div className={`cell ${getColor(g.albums, target.albums)}`}>{g.albums}{getArrow(g.albums, target.albums)}</div>
-              <div className={`cell ${getColor(g.debut, target.debut)}`}>{g.debut}{getArrow(g.debut, target.debut)}</div>
-              <div className={`cell ${getColor(g.gender, target.gender)}`}>{g.gender}</div>
-              <div className={`cell ${getColor(g.alive, target.alive)}`}>{g.alive ? 'Yes' : 'No'}</div>
-              <div className={`cell ${getColor(g.type, target.type)}`}>{g.type}</div>
-            </div>
-          ))}
-        </div>
-      )}
-    
-      <div className='leaderboard'>
-        <h2>Leaderboard</h2>
-        {
-          leaderboard.length === 0 ? (
-            <p>No scores yet. Be the first</p>
+      {mode === 'rapper' && (
+        <>
+          {won ? (
+            !showResult && (
+              <button className='result-button' onClick={() => setShowResult(true)}>
+                View Result
+              </button>
+            )
           ) : (
-            leaderboard.map((entry, index) => (
-              <div className='leaderboard-row' key={entry.name.toLowerCase()}>
-                <span className="leaderboard-rank">{index + 1}</span>
-                <span className="leaderboard-name">{entry.name}</span>
-                <span className="leaderboard-days">{entry.days_played} {entry.days_played === 1 ? 'day' : 'days'}</span>
-                <span className="leaderboard-score">{entry.total_points} pts</span>
+            <div className='search-box'>
+              <div className='search-input-wrap'>  
+                <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Type a rapper's name..."
+              />
+
+                <button
+                  className='help-button'
+                  onClick={() => setShowHelp(true)}
+                  aria-label='How to play'
+                >
+                  ?
+                </button>
               </div>
-            ))
+
+              <div className='suggestions'>
+                {suggestions.slice(0, 6).map(r => (
+                  <div key={r.name} onClick={() => makeGuesses(r)} 
+                  className='suggestion'>
+                      {r.name}
+                  </div>
+                ))}
+              </div>
+            </div>
           )}
-      </div>
+
+          {guesses.length > 0 && (
+            <div className='board'>
+              <div className='row labels'>
+                <div>Rapper</div>
+                <div>Albums</div>
+                <div>Debut</div>
+                <div>Gender</div>
+                <div>Alive</div>
+                <div>Type</div>
+              </div>
+
+              {guesses.map(g => (
+                <div className='row' key={g.name}>
+                  <div className='cell name' title={g.name}>
+                    <RapperPic name={g.name}/>
+                  </div>
+                  <div className={`cell ${getColor(g.albums, target.albums)}`}>{g.albums}{getArrow(g.albums, target.albums)}</div>
+                  <div className={`cell ${getColor(g.debut, target.debut)}`}>{g.debut}{getArrow(g.debut, target.debut)}</div>
+                  <div className={`cell ${getColor(g.gender, target.gender)}`}>{g.gender}</div>
+                  <div className={`cell ${getColor(g.alive, target.alive)}`}>{g.alive ? 'Yes' : 'No'}</div>
+                  <div className={`cell ${getColor(g.type, target.type)}`}>{g.type}</div>
+                </div>
+              ))}
+            </div>
+          )}
+        
+          <div className='leaderboard'>
+            <h2>Leaderboard</h2>
+            {
+              leaderboard.length === 0 ? (
+                <p>No scores yet. Be the first</p>
+              ) : (
+                leaderboard.map((entry, index) => (
+                  <div className='leaderboard-row' key={entry.name.toLowerCase()}>
+                    <span className="leaderboard-rank">{index + 1}</span>
+                    <span className="leaderboard-name">{entry.name}</span>
+                    <span className="leaderboard-days">{entry.days_played} {entry.days_played === 1 ? 'day' : 'days'}</span>
+                    <span className="leaderboard-score">{entry.total_points} pts</span>
+                  </div>
+                ))
+              )}
+          </div>
+        </>
+      )}
+
+      {mode === 'album' && (
+        <section className="album-game">
+          <h2>Guess the Album Cover</h2>
+          <AlbumCoverGame />
+        </section>
+      )}
 
       {showStats && (
         <div className='modal-overlay' onClick={() => setShowStats(false)}>
