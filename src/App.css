@@ -567,3 +567,30 @@ button:hover {background: #4ade80;}
   color: #22c55e;
   font-weight: 700;
 }
+
+.album-distribution {
+  width: 280px;
+  margin: 16px auto;
+  text-align: left;
+}
+
+.album-distribution-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0;
+}
+
+.album-distribution-bar {
+  background: #444;
+  color: #fff;
+  padding: 2px 8px;
+  min-width: 24px;
+  text-align: right;
+  border-radius: 999px;
+  transition: width 0.4s ease;
+}
+
+.album-distribution-bar.current {
+  background: #2ecc71;
+}
