@@ -54,7 +54,7 @@ export default function AlbumCoverGame() {
       return []
     }
   })
-  const [stats, setStats] = useState(() => loadStats)
+  const [stats, setStats] = useState(() => loadStats())
   const [shareMessage, setShareMessage] = useState('')
   const [now, setNow] = useState(Date.now())
 
@@ -139,10 +139,31 @@ export default function AlbumCoverGame() {
     }
   }
 
-  const distribution = stats.distribution ?? [0, 0, 0, 0, 0]
-
   return (
     <>
+      <section className="search-box">
+        <input
+          className="search-input"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Type an album title..."
+          autoComplete="off"
+        />
+        {suggestions.length > 0 && (
+          <div className="suggestions">
+            {suggestions.map(a => (
+              <div
+                key={a.title}
+                onClick={() => makeGuess(a)}
+                className="suggestion"
+              >
+                {a.title}
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
       <div className="album-cover-wrap">
         <AlbumPic album={target} blur={blur} />
       </div>
@@ -165,27 +186,6 @@ export default function AlbumCoverGame() {
           <p>
             Played {stats.played} . Won {stats.wins} . Streak {stats.currentStreak} . Best {stats.maxStreak}
           </p>
-          <div className="album-distribution">
-            {distribution.map((count, i) => {
-                const totalWins = distribution.reduce((sum, n) => sum + n, 0)
-                const percentage = totalWins ? Math.round((count / totalWins) * 100) : 0
-                const isToday = won && guesses.length === i + 1
-
-                return (
-                    <div className="album-distribution-row" key={i}>
-                        <span>{i + 1}</span>
-                        <div
-                            className={isToday ? 'album-distribution-bar current' : 'album-distribution-bar'}
-                            style={{width: `${Math.max((percentage, 8) * 100, 8)}%`}}
-                        >
-                            {percentage}%
-                        </div>
-                    </div>
-                )
-            })
-
-            }
-          </div>
           <button
             className="share-button" 
             onClick={shareResult}
@@ -195,31 +195,7 @@ export default function AlbumCoverGame() {
           {shareMessage && <p>{shareMessage}</p>}
           <p>Next album in {getCountDown()}</p>
         </div>
-      ) : (
-        <section className="search-box">
-          <input
-            className="search-input"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Type an album title..."
-            autoComplete="off"
-          />
-          {suggestions.length > 0 && (
-            <div className="suggestions">
-              {suggestions.map(a => (
-                <button
-                  key={a.title}
-                  type="button"
-                  className="suggestion-item"
-                  onClick={() => makeGuess(a)}
-                >
-                  <span>{a.title}</span>
-                </button>
-              ))}
-            </div>
-          )}
-        </section>
-      )}
+      ) : null}
 
       {guesses.length > 0 && (
         <div className="album-guesses">

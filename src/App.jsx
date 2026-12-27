@@ -2,161 +2,12 @@ import { useEffect, useState } from 'react'
 import './App.css'
 import { supabase } from './supabaseClient'
 import AlbumCoverGame from './games/album/AlbumCoverGame'
-
-const rappers = [
-  {name: "Jay-Z", albums: 13, debut: 1996, gender: "Male", alive: true, type: "Solo"},
-  {name: "Eminem", albums: 12, debut: 1996, gender: "Male", alive: true, type: "Solo"},
-  {name: "Nas", albums: 17, debut: 1994, gender: "Male", alive: true, type: "Solo"},
-  {name: "Tupac", albums: 5, debut: 1991, gender: "Male", alive: false, type: "Solo"},
-  {name: "The Notorious B.I.G.", albums: 2, debut: 1994, gender: "Male", alive: false, type: "Solo"},
-  {name: "Snoop Dogg", albums: 19, debut: 1993, gender: "Male", alive: true, type: "Solo"},
-  {name: "Lil Wayne", albums: 14, debut: 1999, gender: "Male", alive: true, type: "Solo"},
-  {name: "Kanye West", albums: 10, debut: 2004, gender: "Male", alive: true, type: "Solo"},
-  {name: "Drake", albums: 8, debut: 2010, gender: "Male", alive: true, type: "Solo"},
-  {name: "Kendrick Lamar", albums: 6, debut: 2011, gender: "Male", alive: true, type: "Solo"},
-  {name: "Nicki Minaj", albums: 5, debut: 2010, gender: "Female", alive: true, type: "Solo"},
-  {name: "Cardi B", albums: 2, debut: 2018, gender: "Female", alive: true, type: "Solo"},
-  {name: "Megan Thee Stallion", albums: 3, debut: 2020, gender: "Female", alive: true, type: "Solo"},
-  {name: "Lauryn Hill", albums: 1, debut: 1998, gender: "Female", alive: true, type: "Solo"},
-  {name: "Missy Elliot", albums: 6, debut: 1997, gender: "Female", alive: true, type: "Solo"},
-  {name: "The Fugees", albums: 2, debut: 1994, gender: "Both", alive: true, type: "Group"},
-  {name: "Outkast", albums: 6, debut: 1994, gender: "Male", alive: true, type: "Group"},
-  {name: "Wu-Tang Clan", albums: 7, debut: 1993, gender: "Male", alive: true, type: "Group"},
-  {name: "A Tribe Called Quest", albums: 6, debut: 1990, gender: "Male", alive: true, type: "Group"},
-  {name: "Run-DMC", albums: 7, debut: 1984, gender: "Male", alive: true, type: "Group"},
-  {name: "Ice Cube", albums: 10, debut: 1990, gender: "Male", alive: true, type: "Solo" },
-  {name: "Dr. Dre", albums: 3, debut: 1992, gender: "Male", alive: true, type: "Solo" },
-  {name: "LL Cool J", albums: 14, debut: 1985, gender: "Male", alive: true, type: "Solo" },
-  {name: "50 Cent", albums: 5, debut: 2003, gender: "Male", alive: true, type: "Solo" },
-  {name: "Ludacris", albums: 9, debut: 2000, gender: "Male", alive: true, type: "Solo" },
-  {name: "T.I.", albums: 11, debut: 2001, gender: "Male", alive: true, type: "Solo" },
-  {name: "Rick Ross", albums: 11, debut: 2006, gender: "Male", alive: true, type: "Solo" },
-  {name: "DMX", albums: 8, debut: 1998, gender: "Male", alive: false, type: "Solo" },
-  {name: "Busta Rhymes", albums: 11, debut: 1996, gender: "Male", alive: true, type: "Solo" },
-  {name: "Common", albums: 14, debut: 1992, gender: "Male", alive: true, type: "Solo" },
-  {name: "Method Man", albums: 5, debut: 1994, gender: "Male", alive: true, type: "Solo" },
-  {name: "Redman", albums: 8, debut: 1992, gender: "Male", alive: true, type: "Solo" },
-  {name: "J. Cole", albums: 6, debut: 2011, gender: "Male", alive: true, type: "Solo" },
-  {name: "Tyler, The Creator", albums: 8, debut: 2011, gender: "Male", alive: true, type: "Solo" },
-  {name: "Travis Scott", albums: 4, debut: 2015, gender: "Male", alive: true, type: "Solo" },
-  {name: "Future", albums: 9, debut: 2012, gender: "Male", alive: true, type: "Solo" },
-  {name: "A$AP Rocky", albums: 4, debut: 2013, gender: "Male", alive: true, type: "Solo" },
-  {name: "Wiz Khalifa", albums: 7, debut: 2006, gender: "Male", alive: true, type: "Solo" },
-  {name: "Childish Gambino", albums: 5, debut: 2011, gender: "Male", alive: true, type: "Solo" },
-  {name: "Chance the Rapper", albums: 2, debut: 2019, gender: "Male", alive: true, type: "Solo" },
-  {name: "Mac Miller", albums: 6, debut: 2011, gender: "Male", alive: false, type: "Solo" },
-  {name: "Juice WRLD", albums: 5, debut: 2018, gender: "Male", alive: false, type: "Solo" },
-  {name: "XXXTentacion", albums: 4, debut: 2017, gender: "Male", alive: false, type: "Solo" },
-  {name: "Pop Smoke", albums: 2, debut: 2020, gender: "Male", alive: false, type: "Solo" },
-  {name: "Lil Uzi Vert", albums: 3, debut: 2017, gender: "Male", alive: true, type: "Solo" },
-  {name: "Playboi Carti", albums: 3, debut: 2018, gender: "Male", alive: true, type: "Solo" },
-  {name: "DaBaby", albums: 4, debut: 2019, gender: "Male", alive: true, type: "Solo" },
-  {name: "Pusha T", albums: 4, debut: 2013, gender: "Male", alive: true, type: "Solo" },
-  {name: "Doja Cat", albums: 5, debut: 2018, gender: "Female", alive: true, type: "Solo" },
-  {name: "Lizzo", albums: 4, debut: 2013, gender: "Female", alive: true, type: "Solo" },
-  {name: "Queen Latifah", albums: 7, debut: 1989, gender: "Female", alive: true, type: "Solo" },
-  {name: "MC Lyte", albums: 8, debut: 1988, gender: "Female", alive: true, type: "Solo" },
-  {name: "Beastie Boys", albums: 8, debut: 1986, gender: "Male", alive: false, type: "Group" },
-  {name: "Public Enemy", albums: 15, debut: 1987, gender: "Male", alive: true, type: "Group" },
-  {name: "N.W.A", albums: 2, debut: 1988, gender: "Male", alive: true, type: "Group" },
-  {name: "Salt-N-Pepa", albums: 5, debut: 1986, gender: "Female", alive: true, type: "Group" },
-  {name: "Bone Thugs-N-Harmony", albums: 10, debut: 1994, gender: "Male", alive: true, type: "Group" },
-  {name: "Cypress Hill", albums: 10, debut: 1991, gender: "Male", alive: true, type: "Group" },
-  {name: "De La Soul", albums: 9, debut: 1989, gender: "Male", alive: false, type: "Group" },
-  {name: "Mobb Deep", albums: 9, debut: 1993, gender: "Male", alive: false, type: "Group" },
-]
-
-function getColor(guessValue, targetValue){
-  if (guessValue === targetValue) return 'green'
-  if (guessValue === 'Both' || targetValue === 'Both') return 'yellow'
-  return 'red'
-}
-
-function getArrow(guessValue, targetValue){
-  if (guessValue === targetValue) return ''
-  return targetValue > guessValue ? ' ⬆️' : ' ⬇️'
-}
-
-function getPoints(guessCount) {
-  if (guessCount <= 1) return 50
-  if (guessCount === 2) return 40
-  if (guessCount === 3) return 30
-  if (guessCount === 4) return 20
-  if (guessCount === 5) return 10
-  if (guessCount === 6) return 5
-  return 0
-}
+import RapperGame from "./games/rapper/RapperGame"
+import {loadStats as loadAlbumStats } from './games/album/albumStats'
 
 
-
-function RapperPic({name}) {
-  const photoOverrides = {
-    "The Notorious B.I.G." : "https://thumb.wikimedia.org/wikipedia/en/thumb/8/8c/Biggie_Smalls_1997.jpg/250px-Biggie_Smalls_1997.jpg",
-    "Dr. Dre" : "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Dr._Dre_in_2026_%28cropped%29_2.jpg/250px-Dr._Dre_in_2026_%28cropped%29_2.jpg"
-  }
-
-  const [src, setSrc] = useState(photoOverrides[name] || null)
-
-  const wikiTitles = {
-    "Tupac": "Tupac Shakur",
-    "Kanye West": "Ye (rapper)",
-    "The Fugees": "Fugees",
-    "Outkast": "Outkast",
-    "Drake": "Drake (rapper)",
-    "The Notorious B.I.G.": "The Notorious B.I.G.",
-    "Common" : "Common (rapper)",
-    "Redman" : "Redman (rapper)",
-  }
-
-  useEffect(() => {
-    if (photoOverrides[name]) return
-    const title = (wikiTitles[name] || name).replaceAll(' ', '_')
-    fetch(`https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(title)}&prop=pageimages&piprop=thumbnail&format=json&pithumbsize=200&redirects=1&origin=*`)
-      .then(res => res.json())
-      .then(data => {
-        const page = Object.values(data.query.pages)[0]
-        if (page.thumbnail) setSrc(page.thumbnail.source)
-      })
-    .catch(() => {})
-  }, [name])
-
-  if (!src) return <div className='rapper-pic fallback'>{name[0]}</div>
-  return <img src={src} alt={name} className='rapper-pic' />
-}
-
-function getDailyRapper() {
-  const today = new Date()
-  const dateString = `${today.getFullYear()}-${today.getMonth() + 1}-${today.getDate()}`
-
-  let hash = 0
-  for (let i =0; i < dateString.length; i++) {
-    hash = (hash * 31 + dateString.charCodeAt(i)) >>> 0
-  }
-
-  return rappers[hash % rappers.length]
-}
-
-function getTodayKey() {
-  const today = new Date()
-  return `${today.getFullYear()}-${today.getMonth() + 1}-${today.getDate()}`
-}
-
-function loadDailyGuesses() {
-  try {
-    const saved = JSON.parse(localStorage.getItem('dailyGame'))
-    if (saved && saved.date === getTodayKey() && Array.isArray(saved.guesses)) return saved.guesses
-  } catch {}
-  return []
-}
-
-
-export default function App() {
+export default function App () {
   const [mode, setMode] = useState('rapper')
-  const [target, setTarget] = useState(() => getDailyRapper())
-  const [search, setSearch] = useState('')
-  const [guesses, setGuesses] = useState(() => loadDailyGuesses())
-  const won = guesses.some(g => g.name === target.name)
-  const [isPractice, setIsPractice] = useState(false)
   const [leaderboard, setLeaderBoard] = useState([])
   const [user, setUser] = useState(null)
   const [email, setEmail] = useState('')
@@ -164,38 +15,18 @@ export default function App() {
   const [profile, setProfile] = useState(null)
   const [usernameInput, setUsernameInput] = useState('')
   const [profileMessage, setProfileMessage] = useState('')
-  const [scoreMessage, setScoreMessage] = useState('')
-  const [shareMessage, setShareMessage] = useState('')
   const [showStats, setShowStats] = useState(false)
-  const [showResult, setShowResult] = useState(false)
   const [showAuth, setShowAuth] = useState(false)
-  const [showHelp, setShowHelp] = useState(false)
   const [statsRows, setStatsRows] = useState([])
   const [statsLoading, setStatsLoading] = useState(false)
-
-  function pointsFor(guessCount) {
-    return [50, 40, 30, 20, 10, 5][guessCount - 1] ?? 0
-  }
-
-  async function submitScore(points, guessCount, playedOn) {
-    const {error} = await supabase.from('scores').upsert(
-      {
-        user_id: user.id,
-        mode: 'rapper',
-        points,
-        guesses: guessCount,
-        played_on: playedOn,
-      },
-      { onConflict: 'user_id, mode, played_on', ignoreDuplicates: true }
-    )
-    if (!error) {
-      setScoreMessage(`Score saved: ${points} points.`)
-      fecthLeaderboard()
-    }
-  }
+  const [albumStats, setAlbumStats] = useState(null)
 
   async function openStats() {
     setShowStats(true)
+    if (mode === 'album') {
+      setAlbumStats(loadAlbumStats())
+      return
+    }
     if (!user) return
 
     setStatsLoading(true)
@@ -210,35 +41,6 @@ export default function App() {
     if (!error) setStatsRows(data || [])
     setStatsLoading(false)
   }
-
-  useEffect(() => {
-    if (!won) return
-    const timer = setTimeout(() => {
-      setShowResult(true)
-    }, 800)
-
-    return () => clearTimeout(timer)
-  }, [won])
-
-  useEffect(() => {
-    if (!won || isPractice) return
-    const points = pointsFor(guesses.length)
-    const playedOn = new Date().toLocaleDateString('en-CA')
-
-    if (user && profile) {
-      submitScore(points, guesses.length, playedOn)
-    } else {
-      localStorage.setItem(
-        'pendingScore',
-        JSON.stringify({ points, guesses: guesses.length, playedOn })
-      )
-      setScoreMessage(
-        user
-          ? 'Choose a display name above to save your score.'
-          : 'Log in above to save your score to the leaderboard.' 
-      )
-    }
-  }, [won, isPractice, user, profile])
 
   async function fecthLeaderboard() {
     const {data, error} = await supabase
@@ -259,41 +61,8 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    if (!isPractice) {
-      localStorage.setItem('dailyGame', JSON.stringify({
-        date: getTodayKey(),
-        guesses: guesses
-      }))
-    }
-  }, [guesses, isPractice])
-
-  const suggestions = rappers.filter(r => 
-    r.name.toLowerCase().includes(search.toLowerCase()) &&
-    search.length > 0 &&
-    !guesses.some(g => g.name === r.name)
-  )
-
-  function makeGuesses(rapper) {
-    setGuesses([rapper, ...guesses])
-    setSearch('')
-  }
-
-  function newGame() {
-    setTarget(rappers[Math.floor(Math.random() * rappers.length)])
-    setGuesses([])
-    setSearch('')
-    setIsPractice(true)
-  }
-
-  function backToDaily() {
-    setTarget(getDailyRapper())
-    setGuesses(loadDailyGuesses())
-    setIsPractice(false)
-  }
-
-  useEffect(() => {
     supabase.auth.getSession().then(({data}) => {
-      setUser(data.session?.use ?? null)
+      setUser(data.session?.user ?? null)
     })
 
     const { data : { subscription } } = supabase.auth.onAuthStateChange(
@@ -349,519 +118,332 @@ export default function App() {
     await supabase.auth.signOut()
     setShowAuth(false)
   }
-  
-  useEffect(() => {
-    if (!user || !profile) return
-    const pending = localStorage.getItem('pendingScore')
-    if (!pending) return
-    const { points, guesses: g, playedOn } =JSON.parse(pending)
-    localStorage.removeItem('pendingScore')
-    submitScore(points, g, playedOn)
-  }, [user, profile])
+    const gamesCompleted = statsRows.length
 
-  function buildShareText() {
-    const emoji = {
-      green: '\u{1F7E9}',
-      yellow: '\u{1F7E8}',
-      red: '\u{1F7E5}',
-    }
-
-    const rows = [...guesses].reverse().map((rapper) => {
-    return [
-      getColor(rapper.albums, target.albums),
-      getColor(rapper.debut, target.debut),
-      getColor(rapper.gender, target.gender),
-      getColor(rapper.alive, target.alive),
-      getColor(rapper.type, target.type),
-    ]
-      .map((color) => emoji[color])
-      .join('')
-  })
-
-  const title = !isPractice
-    ? `Daily Rapper . ${new Date().toLocaleDateString('en-ZA')}`
-    : 'Practice Mode'
-
-    return [
-      title,
-      `Won in ${guesses.length} ${guesses.length === 1 ? 'guess' : 'guesses'} . ${getPoints(guesses.length)} points`,
-      '',
-      ...rows,
-      'Can you beat my score?',
-      window.location.origin + window.location.pathname,
-    ].join('\n')
-  }
-
-  async function shareResult() {
-    const text = buildShareText()
-
-    if (navigator.share) {
-      try {
-        await navigator.share({ text })
-        return
-      } catch (error) {
-        if (error.name === 'AbortError') return
-      }
-    }
-
-    try {
-      await navigator.clipboard.writeText(text)
-      setShareMessage('Result copied!')
-    } catch {
-      setShareMessage('Could not copy result.')
-    }
-  }
-
-  const gamesCompleted = statsRows.length
-
-  const averageGuesses = gamesCompleted
-    ? (
-        statsRows.reduce((sum, row) => sum + row.guesses, 0) /
-        gamesCompleted 
-      ).toFixed(1)
-    : '-'
-
-  const bestGame = gamesCompleted
-      ? Math.min(...statsRows.map((row) => row.guesses))
+    const averageGuesses = gamesCompleted
+      ? (
+          statsRows.reduce((sum, row) => sum + row.guesses, 0) /
+          gamesCompleted 
+        ).toFixed(1)
       : '-'
 
-  const totalPoints = statsRows.reduce((sum, row) => sum + row.points, 0)
+    const bestGame = gamesCompleted
+        ? Math.min(...statsRows.map((row) => row.guesses))
+        : '-'
 
-  const distribution = [1, 2, 3, 4, 5, 6].map((n) => ({
-    label: n === 6 ? '6+': String(n),
-    count: statsRows.filter((row) =>
-      n === 6 ? row.guesses >= 6 : row.guesses === n
-    ).length,
-  }))
+    const totalPoints = statsRows.reduce((sum, row) => sum + row.points, 0)
 
-  function dateKey(date) {
-    const year = date.getFullYear()
-    const month = String(date.getMonth() + 1).padStart(2, '0')
-    const day = String(date.getDate()).padStart(2, '0')
-    return `${year}-${month}-${day}`
-  }
+    const distribution = [1, 2, 3, 4, 5, 6].map((n) => ({
+      value: n,
+      label: n === 6 ? '6+': String(n),
+      count: statsRows.filter((row) =>
+        n === 6 ? row.guesses >= 6 : row.guesses === n
+      ).length,
+    }))
 
-  const playedDates = new Set(statsRows.map((row) => row.played_on))
-
-  let currentStreak = 0
-  const cursor = new Date()
-
-  if (!playedDates.has(dateKey(cursor))) {
-    cursor.setDate(cursor.getDate() - 1)
-  }
-
-  while (playedDates.has(dateKey(cursor))) {
-    currentStreak++
-    cursor.setDate(cursor.getDate() -1)
-  }
-
-  let bestStreak = 0
-  let runningStreak = 0
-  let previousDate = null
-
-  for (const row of statsRows) {
-    const date = new Date(`${row.played_on}T00:00:00`)
-
-    if (
-      previousDate &&
-      (date - previousDate) / 86400000 === 1
-    ) {
-      runningStreak++
-    } else {
-      runningStreak = 1
+    function dateKey(date) {
+      const year = date.getFullYear()
+      const month = String(date.getMonth() + 1).padStart(2, '0')
+      const day = String(date.getDate()).padStart(2, '0')
+      return `${year}-${month}-${day}`
     }
 
-    bestStreak = Math.max(bestStreak, runningStreak)
-    previousDate = date
-  }
+    const playedDates = new Set(statsRows.map((row) => row.played_on))
 
-  return(
-    <div className='container'>
-      <header className='site-header'>
-        <div className='header-top'>
-          <div className='brand'>
-            RAP BATTLE
-          </div>
+    const todaysRow = statsRows.find(
+      (row) => row.played_on === dateKey(new Date())
+    )
 
-        <nav className='mode-tabs'>
-          <a 
-            href='/rapper' 
-            className={mode === 'rapper' ? 'mode-tab active' : 'mode-tab'}
-            aria-current={mode === 'rapper' ? 'page' : undefined}
-            onClick={(e) => {e.preventDefault(); setMode('rapper') }}>
-            Rapper
-          </a>
+    let currentStreak = 0
+    const cursor = new Date()
 
-          <a 
-            href='/album-cover' 
-            className={mode === 'album' ? 'mode-tab active' : 'mode-tab'}
-            aria-current={mode === 'album' ? 'page' : undefined}
-            onClick={(e) => {e.preventDefault(); setMode('album') }}>
-            Album Cover
-          </a>
+    if (!playedDates.has(dateKey(cursor))) {
+      cursor.setDate(cursor.getDate() - 1)
+    }
 
-          <a href='/lyric' 
-            className='mode-tab disabled' 
-            aria-disabled="true" 
-            onClick={(e) => e.preventDefault()}>
-            Lyric
-          </a>
-        </nav>
+    while (playedDates.has(dateKey(cursor))) {
+      currentStreak++
+      cursor.setDate(cursor.getDate() -1)
+    }
 
-          <div className='header-actions'>
-            <button className='stats-button' onClick={openStats}> {"\u{1F4CA}"} Stats</button>
-            <button className='auth-button' onClick={() => setShowAuth(true)}> 
-              {profile ? profile.username : user ? 'Choose name' : 'Log in'}
-            </button>
-          </div>
-        </div>       
-      </header>
+    let bestStreak = 0
+    let runningStreak = 0
+    let previousDate = null
 
-      {mode === 'rapper' && (
-        <>
-          {won ? (
-            !showResult && (
-              <button className='result-button' onClick={() => setShowResult(true)}>
-                View Result
-              </button>
-            )
-          ) : (
-            <div className='search-box'>
-              <div className='search-input-wrap'>  
-                <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Type a rapper's name..."
-              />
+    for (const row of statsRows) {
+      const date = new Date(`${row.played_on}T00:00:00`)
 
-                <button
-                  className='help-button'
-                  onClick={() => setShowHelp(true)}
-                  aria-label='How to play'
-                >
-                  ?
-                </button>
-              </div>
+      if (
+        previousDate &&
+        (date - previousDate) / 86400000 === 1
+      ) {
+        runningStreak++
+      } else {
+        runningStreak = 1
+      }
 
-              <div className='suggestions'>
-                {suggestions.slice(0, 6).map(r => (
-                  <div key={r.name} onClick={() => makeGuesses(r)} 
-                  className='suggestion'>
-                      {r.name}
-                  </div>
-                ))}
-              </div>
+      bestStreak = Math.max(bestStreak, runningStreak)
+      previousDate = date
+    }
+
+    return (
+      <div className="container">
+        <header className='site-header'>
+          <div className='header-top'>
+            <div className='brand'>
+              RAP BATTLE
             </div>
-          )}
 
-          {guesses.length > 0 && (
-            <div className='board'>
-              <div className='row labels'>
-                <div>Rapper</div>
-                <div>Albums</div>
-                <div>Debut</div>
-                <div>Gender</div>
-                <div>Alive</div>
-                <div>Type</div>
-              </div>
+            <nav className='mode-tabs'>
+              <a 
+                href='/rapper' 
+                className={mode === 'rapper' ? 'mode-tab active' : 'mode-tab'}
+                aria-current={mode === 'rapper' ? 'page' : undefined}
+                onClick={(e) => {e.preventDefault(); setMode('rapper') }}>
+                Rapper
+              </a>
 
-              {guesses.map(g => (
-                <div className='row' key={g.name}>
-                  <div className='cell name' title={g.name}>
-                    <RapperPic name={g.name}/>
+              <a 
+                href='/album-cover' 
+                className={mode === 'album' ? 'mode-tab active' : 'mode-tab'}
+                aria-current={mode === 'album' ? 'page' : undefined}
+                onClick={(e) => {e.preventDefault(); setMode('album') }}>
+                Album Cover
+              </a>
+
+              <a href='/lyric' 
+                className='mode-tab disabled' 
+                aria-disabled="true" 
+                onClick={(e) => e.preventDefault()}>
+                Lyric
+              </a>
+            </nav>
+
+            <div className='header-actions'>
+              <button className='stats-button' onClick={openStats}> {"\u{1F4CA}"} Stats</button>
+              <button className='auth-button' onClick={() => setShowAuth(true)}> 
+                {profile ? profile.username : user ? 'Choose name' : 'Log in'}
+              </button>
+            </div>
+          </div>       
+        </header>
+
+        {mode === 'rapper' && (
+          <>
+            <RapperGame
+              user={user}
+              profile={profile}
+              onNeedAuth={() => setShowAuth(true)}
+              onScoreSaved={fecthLeaderboard}
+            />
+
+            <div className='leaderboard'>
+              <h2>Leaderboard</h2>
+              {
+                leaderboard.length === 0 ? (
+                  <p>No scores yet. Be the first</p>
+                ) : (
+                  leaderboard.map((entry, index) => (
+                    <div className='leaderboard-row' key={entry.name.toLowerCase()}>
+                      <span className="leaderboard-rank">{index + 1}</span>
+                      <span className="leaderboard-name">{entry.name}</span>
+                      <span className="leaderboard-days">{entry.days_played} {entry.days_played === 1 ? 'day' : 'days'}</span>
+                      <span className="leaderboard-score">{entry.total_points} pts</span>
+                    </div>
+                  ))
+                )}
+            </div>
+          </>
+        )}
+
+        {mode === 'album' && (
+          <section className="album-game">
+            <h2>Guess the Album Cover</h2>
+            <AlbumCoverGame />
+          </section>
+        )}
+
+        {showStats && (
+          <div className='modal-overlay' onClick={() => setShowStats(false)}>
+            <div className='modal-panel' onClick={(e) => e.stopPropagation()}>
+              <button className='modal-close' onClick={() => setShowStats(false)}>
+                {'\u2715'}
+              </button>
+
+              <h2>{mode === 'album' ? 'Album Cover Stats' : 'Rapper Stats'}</h2>
+
+              {mode === 'album' && albumStats && (
+                <>
+                  <div className='stat-grid album-stat-grid'>
+                    <div className='stat-card'>
+                      <strong>{albumStats.played}</strong>
+                      <span>Played</span>
+                    </div>
+                    <div className='stat-card'>
+                      <strong>{albumStats.played ? Math.round((albumStats.wins / albumStats.played) * 100) : 0}%</strong>
+                      <span>Win %</span>
+                    </div>
+                    <div className='stat-card'>
+                      <strong>{albumStats.currentStreak}</strong>
+                      <span>Current streak</span>
+                    </div>
+                    <div className='stat-card'>
+                      <strong>{albumStats.maxStreak}</strong>
+                      <span>Best streak</span>
+                    </div>
                   </div>
-                  <div className={`cell ${getColor(g.albums, target.albums)}`}>{g.albums}{getArrow(g.albums, target.albums)}</div>
-                  <div className={`cell ${getColor(g.debut, target.debut)}`}>{g.debut}{getArrow(g.debut, target.debut)}</div>
-                  <div className={`cell ${getColor(g.gender, target.gender)}`}>{g.gender}</div>
-                  <div className={`cell ${getColor(g.alive, target.alive)}`}>{g.alive ? 'Yes' : 'No'}</div>
-                  <div className={`cell ${getColor(g.type, target.type)}`}>{g.type}</div>
-                </div>
+
+                  <h3>Guess distribution</h3>
+                  <div className='album-distribution'>
+                    {(albumStats.distribution ?? [0, 0, 0, 0, 0]).map((count, i) => {
+                      const totalWins = (albumStats.distribution ?? []).reduce((sum, n) => sum + n, 0)
+                      const percentage = totalWins ? Math.round((count / totalWins) * 100) : 0
+                      const isTodayRow = 
+                        albumStats.lastCompleted === new Date().toDateString() &&
+                        albumStats.lastGuessCount === i + 1
+                      return(
+                        <div className='album-distribution-row' key={i}>
+                          <span>{i + 1}</span>
+                          <div className='album-distribution-track'>
+                            <div 
+                              className={
+                                albumStats.lastCompleted === new Date().toDateString() &&
+                                albumStats.lastGuessCount === i + 1
+                                  ? 'album-distribution-bar current'
+                                  : 'album-distribution-bar'
+                              }
+                              style={{width: `${percentage}%`}}
+                            >
+                            </div>
+                          </div>
+                          <span>{percentage}% (<span className={isTodayRow ? 'today-count' : undefined}>{count}</span>)</span>
+                        </div>
+                      )
+                    })}
+                  </div>
+                </>
+              )}
+
+              {mode === 'rapper' && (!user ? (
+                <>
+                  <p>Log in to track your streaks, points and guess history</p>
+                  <button
+                    onClick={() => {
+                      setShowStats(false)
+                      setShowAuth(true)
+                    }}
+                  >
+                    Log in
+                  </button>
+                </>
+              ) : statsLoading ? (
+                <p>Loading your stats...</p>
+              ) : gamesCompleted === 0 ? (
+                <p>No completed games yet. Win today's rapper to start your stats.</p>
+              ) : (
+                <>
+                  <div className='stat-grid album-stat-grid'>
+                    <div className='stat-card'>
+                      <strong>{gamesCompleted}</strong>
+                      <span>Completed</span>
+                    </div>
+                    <div className='stat-card'>
+                      <strong>{currentStreak}</strong>
+                      <span>Current streak</span>
+                    </div>
+                    <div className='stat-card'>
+                      <strong>{bestStreak}</strong>
+                      <span>Best streak</span>
+                    </div>
+                    <div className='stat-card'>
+                      <strong>{averageGuesses}</strong>
+                      <span>Avg guesses</span>
+                    </div>
+                    <div className='stat-card'>
+                      <strong>{bestGame}</strong>
+                      <span>Best game</span>
+                    </div>
+                    <div className='stat-card'>
+                      <strong>{totalPoints}</strong>
+                      <span>Total points</span>
+                    </div>
+                  </div>
+
+                  <h3>Guess distribution</h3>
+
+                  <div className='distribution'>
+                    {distribution.map((item) => (
+                      <div className='distribution-row' key={item.label}>
+                        <span>{item.label}</span>
+                        <div className='distribution-track'>
+                          <div
+                            className='distribution-bar current'
+                            style={{
+                              width: `${(item.count / gamesCompleted) * 100}%`,
+                            }}
+                          />
+                        </div>
+                        <span>{gamesCompleted ? Math.round((item.count / gamesCompleted) * 100) : 0}% (<span className={todaysRow && (item.value === 6 ? todaysRow.guesses >= 6 : todaysRow.guesses === item.value) ? 'today-count' : undefined}>{item.count}</span>)</span>
+                      </div>
+                    ))}
+                  </div>
+                </>
               ))}
             </div>
-          )}
-        
-          <div className='leaderboard'>
-            <h2>Leaderboard</h2>
-            {
-              leaderboard.length === 0 ? (
-                <p>No scores yet. Be the first</p>
-              ) : (
-                leaderboard.map((entry, index) => (
-                  <div className='leaderboard-row' key={entry.name.toLowerCase()}>
-                    <span className="leaderboard-rank">{index + 1}</span>
-                    <span className="leaderboard-name">{entry.name}</span>
-                    <span className="leaderboard-days">{entry.days_played} {entry.days_played === 1 ? 'day' : 'days'}</span>
-                    <span className="leaderboard-score">{entry.total_points} pts</span>
-                  </div>
-                ))
-              )}
           </div>
-        </>
-      )}
+        )}
 
-      {mode === 'album' && (
-        <section className="album-game">
-          <h2>Guess the Album Cover</h2>
-          <AlbumCoverGame />
-        </section>
-      )}
-
-      {showStats && (
-        <div className='modal-overlay' onClick={() => setShowStats(false)}>
-          <div className='modal-panel' onClick={(e) => e.stopPropagation()}>
-            <button className='modal-close' onClick={() => setShowStats(false)}>
-              {'\u2715'}
-            </button>
-
-            <h2>Your Stats</h2>
-
-            {!user ? (
-              <>
-                <p>Log in to track your streaks, points and guess history</p>
-                <button
-                  onClick={() => {
-                    setShowStats(false)
-                    setShowAuth(true)
-                  }}
-                >
-                  Log in
-                </button>
-              </>
-            ) : statsLoading ? (
-              <p>Loading your stats...</p>
-            ) : gamesCompleted === 0 ? (
-              <p>No completed games yet. Win today's rapper to start your stats.</p>
-            ) : (
-              <>
-                <div className='stat-grid'>
-                  <div className='stat-card'>
-                    <strong>{gamesCompleted}</strong>
-                    <span>Completed</span>
-                  </div>
-                  <div className='stat-card'>
-                    <strong>{currentStreak}</strong>
-                    <span>Current streak</span>
-                  </div>
-                  <div className='stat-card'>
-                    <strong>{bestStreak}</strong>
-                    <span>Best streak</span>
-                  </div>
-                  <div className='stat-card'>
-                    <strong>{averageGuesses}</strong>
-                    <span>Avg guesses</span>
-                  </div>
-                  <div className='stat-card'>
-                    <strong>{bestGame}</strong>
-                    <span>Best game</span>
-                  </div>
-                  <div className='stat-card'>
-                    <strong>{totalPoints}</strong>
-                    <span>Total points</span>
-                  </div>
-                </div>
-
-                <h3>Guess distribution</h3>
-
-                <div className='distribution'>
-                  {distribution.map((item) => (
-                    <div className='distribution-row' key={item.label}>
-                      <span>{item.label}</span>
-                      <div className='distribution-track'>
-                        <div
-                          className='distribution-bar'
-                          style={{
-                            width: `${(item.count / gamesCompleted) * 100}%`,
-                          }}
-                        />
-                      </div>
-                      <span>{item.count}</span>
-                    </div>
-                  ))}
-                </div>
-              </>
-            )}
-          </div>
-        </div>
-      )}
-
-      {showAuth && (
-        <div className='modal-overlay' onClick={() => setShowAuth(false)}>
-          <div
-            className='modal-panel auth-modal'
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              className='modal-close'
-              onClick={() => setShowAuth(false)}
+        {showAuth && (
+          <div className='modal-overlay' onClick={() => setShowAuth(false)}>
+            <div
+              className='modal-panel auth-modal'
+              onClick={(e) => e.stopPropagation()}
             >
-              {'\u2715'}
-            </button>
+              <button
+                className='modal-close'
+                onClick={() => setShowAuth(false)}
+              >
+                {'\u2715'}
+              </button>
 
-            <h2>{user ? 'Your account' : 'Log in'}</h2>
+              <h2>{user ? 'Your account' : 'Log in'}</h2>
 
-            {user ? (
-              <div className="auth-bar">
-                {profile ? (
-                  <span>Playing as {profile.username}</span>
+              {user ? (
+                <div className="auth-bar">
+                  {profile ? (
+                    <span>Playing as {profile.username}</span>
+                  ) : (
+                    <form className="auth-form" onSubmit={saveProfile}>
+                      <input
+                        value={usernameInput}
+                        onChange={(e) => setUsernameInput(e.target.value)}
+                        placeholder="Choose a display name"
+                        maxLength={20}
+                        required
+                      />
+                      <button type="submit">Save name</button>
+                      {profileMessage && <p>{profileMessage}</p>}
+                    </form>
+                  )}
+                  <button onClick={signOut}>Log out</button>
+                </div>
                 ) : (
-                  <form className="auth-form" onSubmit={saveProfile}>
+                  <form className="auth-form" onSubmit={sendMagicLink}>
                     <input
-                      value={usernameInput}
-                      onChange={(e) => setUsernameInput(e.target.value)}
-                      placeholder="Choose a display name"
-                      maxLength={20}
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="Email for login link"
                       required
                     />
-                    <button type="submit">Save name</button>
-                    {profileMessage && <p>{profileMessage}</p>}
+                    <button type="submit">Log in</button>
+                    {authMessage && <p>{authMessage}</p>}
                   </form>
                 )}
-                <button onClick={signOut}>Log out</button>
-              </div>
-              ) : (
-                <form className="auth-form" onSubmit={sendMagicLink}>
-                  <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="Email for login link"
-                    required
-                  />
-                  <button type="submit">Log in</button>
-                  {authMessage && <p>{authMessage}</p>}
-                </form>
-              )}
 
+            </div>
           </div>
-        </div>
-      )}
-
-      {showHelp && (
-        <div className="modal-overlay" onClick={() => setShowHelp(false)}>
-         <div
-            className="modal-panel help-modal"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              className="modal-close"
-              onClick={() => setShowHelp(false)}
-              >
-              {'\u2715'}
-            </button>
-
-            <h2>How to Play</h2>
-
-            <p>
-              Guess the mystery rapper. Every guess reveals clues comparing
-              that rapper to the answer. There is no guess limit, so keep
-              going until you get it.
-            </p>
-
-            <h3>What the clues mean</h3>
-
-            <ul>
-              <li>
-                <strong>Albums:</strong> how many studio albums they have
-                released. Mixtapes, EPs, and features do not count.
-              </li>
-              <li>
-                <strong>Gender:</strong> male, female, or both for groups
-                with both male and female members.
-              </li>
-              <li>
-                <strong>Debut:</strong> the year they released their first
-                studio album, not their first song or mixtape.
-              </li>
-              <li>
-                <strong>Type:</strong> solo artist, duo or group. Members
-                and their groups are separate entries, so guessing Outkast
-                when the answer is André 3000 gives red for Type, because a
-                group is not a solo artist.
-              </li>
-            </ul>
-
-            <h3>Reading the colours</h3>
-
-            <ul>
-              <li>
-                <strong>Green</strong> means an exact match.
-              </li>
-              <li>
-                <strong>Yellow</strong> only happens for Gender. It means a
-                partial match, for example guessing a male rapper when the
-                answer is a group with both male and female members.
-              </li>
-              <li>
-                <strong>Red</strong> means no match.
-              </li>
-              <li>
-                <strong>{'\u2191'}</strong> means the answer is higher: more
-                albums, or a later debut year.
-              </li>
-              <li>
-                <strong>{'\u2193'}</strong> means the answer is lower: fewer
-                albums, or an earlier debut year.
-              </li>
-            </ul>
-
-            <p>
-              A new rapper drops every day. Practice Mode gives you random
-              rappers whenever you want.
-            </p>
-        </div>
+        )}
       </div>
-      )}
-
-      {showResult && won && (
-        <div className='modal-overlay' onClick={() => setShowResult(false)}>
-          <div
-            className='modal-panel result-modal'
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              className='modal-close'
-              onClick={() => setShowResult(false)}
-            >
-              {'\u2715'}
-            </button>
-
-            <h2>
-              You got it in {guesses.length}{' '}
-              {guesses.length === 1 ? 'guess' : 'guesses'}! It was <br />{target.name}
-            </h2>
-
-            {scoreMessage && (
-              <p className='auth-message'>{scoreMessage}</p>
-            )}
-
-            <button
-              onClick={() => {
-                setShowResult(false)
-                newGame()
-              }}
-            >
-              {isPractice ? 'Play Again' : 'Practice Mode'}
-            </button>
-
-            <button className='share-button' onClick={shareResult}>
-              Share result
-            </button>
-
-            {isPractice && (
-              <button
-                onClick={() => {
-                  setShowResult(false)
-                  backToDaily()
-                }}
-              >
-                Back to Daily
-              </button>
-            )}
-
-            <p>{isPractice ? 'Practice Mode' : 'Daily Rapper'}</p>
-
-          </div>
-        </div>
-      )}
-    </div>
-  )
-}
-
-
+    )
+  }

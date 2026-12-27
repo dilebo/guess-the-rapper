@@ -6,6 +6,7 @@ const empty = {
     currentStreak: 0,
     maxStreak: 0,
     lastCompleted: null,
+    lastGuessCount: null,
     distribution: [0, 0, 0, 0, 0]
 }
 
@@ -29,7 +30,13 @@ export function loadStats() {
 export function recordResult(won, guessedUsed, todayKey) {
     const stats = loadStats()
 
-    if (stats.lastCompleted === todayKey) return stats
+    if (stats.lastCompleted === todayKey) {
+        if (won && !stats.lastGuessCount) {
+            stats.lastGuessCount = guessedUsed
+            localStorage.setItem(KEY, JSON.stringify(stats))
+        }
+        return stats
+    }
 
     const previousDay = stats.lastCompleted
 
@@ -39,6 +46,7 @@ export function recordResult(won, guessedUsed, todayKey) {
 
     stats.played += 1
     stats.lastCompleted = todayKey
+    stats.lastGuessCount = won ? guessedUsed : null
 
     if (won) {
         stats.wins += 1

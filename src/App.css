@@ -23,7 +23,7 @@ body {
   margin-left: calc(50% - 50vw);
   margin-right: calc(50% - 50vw);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  margin-bottom: 72px;
+  margin-bottom: 10px;
   padding-bottom: 8px;
   padding-top: 0;
   margin-top: 0;
@@ -102,7 +102,7 @@ h2 {
 .search-box {
   position: relative;
   max-width: 500px;
-  margin: 0 auto;
+  margin: 10px auto;
   width: 100%;
 }
 
@@ -497,7 +497,7 @@ button:hover {background: #4ade80;}
 
 .distribution-row {
   display: grid;
-  grid-template-columns: 28px 1fr 28px;
+  grid-template-columns: 28px minmax(0, 1fr) 84px;
   align-items: center;
   gap: 10px;
 }
@@ -569,28 +569,59 @@ button:hover {background: #4ade80;}
 }
 
 .album-distribution {
-  width: 280px;
-  margin: 16px auto;
+  width: 100%;
+  margin: 16px 0;
   text-align: left;
 }
 
 .album-distribution-row {
-  display: flex;
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) 84px;
   align-items: center;
   gap: 8px;
   margin: 4px 0;
 }
 
-.album-distribution-bar {
-  background: #444;
-  color: #fff;
-  padding: 2px 8px;
-  min-width: 24px;
-  text-align: right;
+.album-distribution-track {
+  height: 18px;
+  background: rgba(0, 0, 0, 0.35);
   border-radius: 999px;
+  overflow: hidden;
+}
+
+.album-distribution-bar {
+  height: 100%;
+  background: #22c55e;
+  border-radius: 999px;;
   transition: width 0.4s ease;
 }
 
-.album-distribution-bar.current {
-  background: #2ecc71;
+.album-stat-grid {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.today-count {
+  color: #4ade80;
+  font-weight: 700;
+}
+
+.countdown {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.countdown-label {
+  display: block;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  opacity: 0.7;
+  margin-bottom: 4px;
+}
+
+.countdown-time {
+  font-size: 32px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
 }
