@@ -58,6 +58,7 @@ export default function AlbumCoverGame() {
   const [shareMessage, setShareMessage] = useState('')
   const [now, setNow] = useState(Date.now())
   const [showResult, setShowResult] = useState(false)
+  const [showHelp, setShowHelp] = useState(false)
 
 
   useEffect(() => {
@@ -157,13 +158,24 @@ export default function AlbumCoverGame() {
   return (
     <>
       <section className="search-box">
-        <input
+        <div className='search-input-wrap'>
+          <input
           className="search-input"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Type an album title..."
           autoComplete="off"
-        />
+          />
+
+          <button
+            className='help-button'
+            onClick={() => setShowHelp(true)}
+            aria-label='How to play'
+          >
+            ?
+          </button>
+        </div>
+        
         {suggestions.length > 0 && (
           <div className="suggestions">
             {suggestions.map(a => (
@@ -190,9 +202,9 @@ export default function AlbumCoverGame() {
             : 'Out of guesses'
           : `Guess ${guesses.length + 1} of 5`}
       </p>
-
-      {wrong >= 3 && <p className="album-hint">Hint: The artist is {target.artist}</p>}
-      {wrong >= 4 && <p className="album-hint">Hint: Released {target.year}</p>}
+      
+      {wrong >= 3 && <p className="album-hint">Hint: Released {target.year}</p>}
+      {wrong >= 4 && <p className="album-hint">Hint: The artist is {target.artist}</p>}
 
       {over && (
         <button
@@ -210,9 +222,60 @@ export default function AlbumCoverGame() {
               key={g} 
               className={g === target.title ? 'album-guess correct' : 'album-guess'}
             >
-              {g === target.title ? '+' : 'x'} {g}
+              {g === target.title ? <span className='guess-check'>{'\u2714\uFE0F'}</span> : '\u274C'} {g}
             </p>
           ))}
+        </div>
+      )}
+
+      {showHelp && (
+        <div className='modal-overlay' onClick={() => setShowHelp(false)}>
+          <div
+            className='modal-panel help-modal'
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              className='modal-close'
+              onClick={() => setShowHelp(false)}
+            >
+              {'\u2715'}
+            </button>
+
+            <h2>How to play</h2>
+
+            <p>
+              Guess the album from its blurred cover. You have 5 guesses,
+              and every wrong guess makes the cover a little clearer.
+            </p>
+
+            <h3>How guessing works</h3>
+
+            <ul>
+              <li>
+                Start typing an album title, then select one of the suggestions.
+                Typing alone does not count as a guess.
+              </li>
+              <li>
+                Albums you have already guessed will not show up again.
+              </li>
+            </ul>
+
+            <h3>Hints</h3>
+
+            <ul>
+              <li>
+                <strong>3 wrong guesses:</strong> the year the album was released is revealed
+              </li>
+              <li>
+                <strong>4 wrong guesses:</strong> the artist is revealed
+              </li>
+            </ul>
+
+            <p>
+              A new album drops every day at midnight. Come back daily
+              to build your streak.
+            </p>
+          </div>
         </div>
       )}
 

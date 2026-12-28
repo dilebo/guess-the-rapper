@@ -553,6 +553,11 @@ button:hover {background: #4ade80;}
   margin: 4px 0;
 }
 
+.guess-check {
+  color: #22c55e;
+  font-weight: 700;
+}
+
 .album-guesses {
   margin-top: 16px;
 }

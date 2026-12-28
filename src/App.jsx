@@ -7,7 +7,7 @@ import {loadStats as loadAlbumStats } from './games/album/albumStats'
 
 
 export default function App () {
-  const [mode, setMode] = useState('rapper')
+  const [mode, setMode] = useState(() => window.location.pathname === '/album-cover' ? 'album' : 'rapper')
   const [leaderboard, setLeaderBoard] = useState([])
   const [user, setUser] = useState(null)
   const [email, setEmail] = useState('')
@@ -20,6 +20,26 @@ export default function App () {
   const [statsRows, setStatsRows] = useState([])
   const [statsLoading, setStatsLoading] = useState(false)
   const [albumStats, setAlbumStats] = useState(null)
+
+  function switchMode(nextMode) {
+    setMode(nextMode)
+    window.history.pushState(
+      null,
+      '',
+      nextMode === 'album' ? '/album-cover' : '/rapper'
+    )
+  }
+
+  useEffect(() => {
+    function onPopState() {
+      setMode(
+        window.location.pathname === '/album-cover' ? 'album' : 'rapper'
+      )
+    }
+
+    window.addEventListener('popstate', onPopState)
+    return () => window.removeEventListener('popstate', onPopState)
+  }, [])
 
   async function openStats() {
     setShowStats(true)
@@ -199,7 +219,7 @@ export default function App () {
                 href='/rapper' 
                 className={mode === 'rapper' ? 'mode-tab active' : 'mode-tab'}
                 aria-current={mode === 'rapper' ? 'page' : undefined}
-                onClick={(e) => {e.preventDefault(); setMode('rapper') }}>
+                onClick={(e) => {e.preventDefault(); switchMode('rapper') }}>
                 Rapper
               </a>
 
@@ -207,7 +227,7 @@ export default function App () {
                 href='/album-cover' 
                 className={mode === 'album' ? 'mode-tab active' : 'mode-tab'}
                 aria-current={mode === 'album' ? 'page' : undefined}
-                onClick={(e) => {e.preventDefault(); setMode('album') }}>
+                onClick={(e) => {e.preventDefault(); switchMode('album') }}>
                 Album Cover
               </a>
 
