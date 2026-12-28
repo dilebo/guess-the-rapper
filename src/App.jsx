@@ -66,6 +66,7 @@ export default function App () {
     const {data, error} = await supabase
       .from('leaderboard')
       .select('*')
+      .eq('mode', mode === 'album' ? 'cover' : 'rapper')
       .order('total_points', {ascending: false})
       .order('days_played', {ascending: true})
       .limit(10)
@@ -78,7 +79,7 @@ export default function App () {
 
   useEffect(() => {
     fecthLeaderboard()
-  }, [])
+  }, [mode])
 
   useEffect(() => {
     supabase.auth.getSession().then(({data}) => {
@@ -256,9 +257,22 @@ export default function App () {
               onNeedAuth={() => setShowAuth(true)}
               onScoreSaved={fecthLeaderboard}
             />
+          </>
+        )}
 
-            <div className='leaderboard'>
-              <h2>Leaderboard</h2>
+        {mode === 'album' && (
+          <section className="album-game">
+            <h2>Guess the Album Cover</h2>
+            <AlbumCoverGame 
+              user={user}
+              profile={profile}
+              onScoreSaved={fecthLeaderboard}
+            />
+          </section>
+        )}
+
+        <div className='leaderboard'>
+              <h2>{mode === 'album' ? 'Album Cover Leaderboard' : 'Rapper Leaderboard'} </h2>
               {
                 leaderboard.length === 0 ? (
                   <p>No scores yet. Be the first</p>
@@ -273,19 +287,6 @@ export default function App () {
                   ))
                 )}
             </div>
-          </>
-        )}
-
-        {mode === 'album' && (
-          <section className="album-game">
-            <h2>Guess the Album Cover</h2>
-            <AlbumCoverGame 
-              user={user}
-              profile={profile}
-              onScoreSaved={fecthLeaderboard}
-            />
-          </section>
-        )}
 
         {showStats && (
           <div className='modal-overlay' onClick={() => setShowStats(false)}>
