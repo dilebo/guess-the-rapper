@@ -38,7 +38,7 @@ function getDateKey() {
 
 function getDailyAlbum() {
   const now = new Date()
-  const days = Math.floor(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()) / 86400000)
+  const days = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000)
   const index = ((days * 2654435761) >>> 0) % albumPool.length
   return albumPool[index]
 }
@@ -57,11 +57,20 @@ export default function AlbumCoverGame() {
   const [stats, setStats] = useState(() => loadStats())
   const [shareMessage, setShareMessage] = useState('')
   const [now, setNow] = useState(Date.now())
+  const [showResult, setShowResult] = useState(false)
 
 
   useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 1000)
-    return () => clearInterval(timer)
+    const startDay = getDateKey()
+
+    const timer = setInterval(() => {
+      if (getDateKey() !== startDay) {
+        window.location.reload()
+        return
+      }
+
+      setNow(Date.now())
+    }, 1000)
   }, [])
 
   useEffect(() => {
@@ -88,8 +97,14 @@ export default function AlbumCoverGame() {
 
   function makeGuess(album) {
     if (over) return
-    setGuesses([...guesses, album.title])
+
+    const nextGuesses = [...guesses, album.title]
+    setGuesses(nextGuesses)
     setSearch('')
+
+    if (album.title === target.title || nextGuesses.length >= 5) {
+      setTimeout(() => setShowResult(true), 700)
+    }
   }
 
   function getCountDown() {
@@ -179,23 +194,14 @@ export default function AlbumCoverGame() {
       {wrong >= 3 && <p className="album-hint">Hint: The artist is {target.artist}</p>}
       {wrong >= 4 && <p className="album-hint">Hint: Released {target.year}</p>}
 
-      {over ? (
-        <div className="album-result">
-          <h3>{target.title}</h3>
-          <p>{target.artist} . {target.year}</p>
-          <p>
-            Played {stats.played} . Won {stats.wins} . Streak {stats.currentStreak} . Best {stats.maxStreak}
-          </p>
-          <button
-            className="share-button" 
-            onClick={shareResult}
-          >
-            Share result
-          </button>
-          {shareMessage && <p>{shareMessage}</p>}
-          <p>Next album in {getCountDown()}</p>
-        </div>
-      ) : null}
+      {over && (
+        <button
+          className='share-button'
+          onClick={() => setShowResult(true)}
+        >
+          View Result
+        </button>
+      )}
 
       {guesses.length > 0 && (
         <div className="album-guesses">
@@ -207,6 +213,51 @@ export default function AlbumCoverGame() {
               {g === target.title ? '+' : 'x'} {g}
             </p>
           ))}
+        </div>
+      )}
+
+      {showResult && over && (
+        <div
+          className='modal-overlay'
+          onClick={() => setShowResult(false)}
+        >
+          <div
+            className='modal-panel result-modal'
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              className='modal-close'
+              onClick={() => setShowResult(false)}
+            >
+              {'\u2715'}
+            </button>
+
+            <h2>
+              {won
+                ? `You got it in ${guesses.length} ${guesses.length === 1 ? 'guess' : 'guesses'}!`
+                : 'Out of guesses!'
+              }
+              <br />
+              It was {target.title}
+            </h2>
+
+            <p>{target.artist} . {target.year}</p>
+
+          
+            <button 
+              className='share-button'
+              onClick={shareResult}
+            >
+              Share result
+            </button>
+
+            {shareMessage && <p className='auth-message'>{shareMessage}</p>}
+
+            <div className='countdown'>
+              <span className='countdown-label'>Next album in</span>
+              <span className='countdown-time'>{getCountDown()}</span>
+            </div>
+          </div>
         </div>
       )}
     </>
