@@ -279,7 +279,11 @@ export default function App () {
         {mode === 'album' && (
           <section className="album-game">
             <h2>Guess the Album Cover</h2>
-            <AlbumCoverGame />
+            <AlbumCoverGame 
+              user={user}
+              profile={profile}
+              onScoreSaved={fecthLeaderboard}
+            />
           </section>
         )}
 

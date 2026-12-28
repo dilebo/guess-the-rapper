@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { albums } from './albums'
+import { supabase } from '../../supabaseClient'
 import { loadStats, recordResult } from './albumStats'
 
 function AlbumPic({ album, blur }) {
@@ -36,6 +37,14 @@ function getDateKey() {
   return `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`
 }
 
+function getPoints(guessCount) {
+  if (guessCount <= 1) return 50
+  if (guessCount === 2) return 40
+  if (guessCount === 3) return 30
+  if (guessCount === 4) return 20
+  return 10
+}
+
 function getDailyAlbum() {
   const now = new Date()
   const days = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000)
@@ -43,7 +52,7 @@ function getDailyAlbum() {
   return albumPool[index]
 }
 
-export default function AlbumCoverGame() {
+export default function AlbumCoverGame({ user, profile, onScoreSaved}) {
   const [target] = useState(() => getDailyAlbum())
   const [search, setSearch] = useState('')
   const [guesses, setGuesses] = useState(() => {
@@ -59,6 +68,7 @@ export default function AlbumCoverGame() {
   const [now, setNow] = useState(Date.now())
   const [showResult, setShowResult] = useState(false)
   const [showHelp, setShowHelp] = useState(false)
+  const [scoreMessage, setScoreMessage] = useState('')
 
 
   useEffect(() => {
@@ -95,6 +105,55 @@ export default function AlbumCoverGame() {
     if (!over) return
     setStats(recordResult(won, guesses.length, new Date().toDateString()))
   }, [over])
+
+  async function submitScore(points, guessCount, playedOn) {
+    const { error } = await supabase.from('scores').upsert(
+      {
+        user_id: user.id,
+        mode: 'cover',
+        points,
+        guesses: guessCount,
+        played_on: playedOn,
+      },
+      {onConflict: 'user_id, mode, played_on', ignoreDuplicates: true }
+    )
+    if (!error) {
+      setScoreMessage(`Score saved: ${points} points.`)
+      onScoreSaved()
+    } else {
+      console.error(error)
+      setScoreMessage('Could not save your score.')
+    }
+  }
+
+  useEffect(() => {
+    if (!won) return
+    const points = getPoints(guesses.length)
+    const playedOn = new Date().toLocaleDateString('en-CA')
+
+    if (user && profile) {
+      submitScore(points, guesses.length, playedOn)
+    } else {
+      localStorage.setItem(
+        'pendingAlbumScore',
+        JSON.stringify({ points, guesses: guesses.length, playedOn })
+      )
+      setScoreMessage(
+        user
+          ? 'Choose a display name above to save your score.'
+          : 'Log in above to save your score to the leaderboard.'
+      )
+    }
+  }, [won, user, profile])
+
+  useEffect(() => {
+    if (!user || !profile) return
+    const pending = localStorage.getItem('pendingAlbumScore')
+    if (!pending) return
+    const { points, guesses: g, playedOn} = JSON.parse(pending)
+    localStorage.removeItem('pendingAlbumScore')
+    submitScore(points, g, playedOn)
+  }, [user, profile])
 
   function makeGuess(album) {
     if (over) return
@@ -306,6 +365,7 @@ export default function AlbumCoverGame() {
 
             <p>{target.artist} . {target.year}</p>
 
+            {scoreMessage && <p className='auth-message'>{scoreMessage}</p>}
           
             <button 
               className='share-button'
