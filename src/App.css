@@ -630,3 +630,91 @@ button:hover {background: #4ade80;}
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
+
+@media (max-width: 640px) {
+  .container {
+    padding: 16px 12px;
+  }
+
+
+  .site-header {
+    margin-bottom: 20px;
+  }
+
+  .header-top {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "brand actions" "tabs tabs";
+    gap: 8px 12px;
+    padding: 10px 16px 0;
+  }
+
+  .brand {
+    grid-area: brand;
+    font-size: 24px;
+  }
+
+  .header-actions {
+    grid-area: actions;
+    transform: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .mode-tabs {
+    grid-area: tabs;
+    transform: none;
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .mode-tab {
+    font-size: 12px;
+    padding: 10px 4px;
+    white-space: nowrap;
+  }
+
+  .stats-button, .auth-button {
+    font-size: 12px;
+    padding: 8px 10px;
+    white-space: nowrap;
+  }
+
+  .auth-button {
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+@media (max-width: 640px) {
+  .board {
+    margin-top: 24px;
+    gap: 6px;
+  }
+
+  .row {
+    gap: 6px;
+  }
+
+  .labels div {
+    font-size: 10px;
+    letter-spacing: 0.5px;
+  }
+
+  .cell {
+    padding: 4px;
+    border-radius: 9px;
+    font-size: 11px;
+    text-align: center;
+    overflow-wrap: break-word;
+  }
+
+  .name {
+    gap: 4px;;
+    padding: 0;
+  }
+
+}

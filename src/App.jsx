@@ -297,7 +297,21 @@ export default function App () {
 
               <h2>{mode === 'album' ? 'Album Cover Stats' : 'Rapper Stats'}</h2>
 
-              {mode === 'album' && albumStats && (
+              {!user && (
+                <>
+                  <p>Log in to track your streaks, points and guess history</p>
+                  <button 
+                    onClick={() => {
+                      setShowStats(false)
+                      setShowAuth(true)
+                    }}
+                  >
+                    Log in
+                  </button>
+                </>
+              )}
+
+              {mode === 'album' && user && albumStats && (
                 <>
                   <div className='stat-grid album-stat-grid'>
                     <div className='stat-card'>
@@ -349,7 +363,7 @@ export default function App () {
                 </>
               )}
 
-              {mode === 'rapper' && (!user ? (
+              {mode === 'rapper' && user && (statsLoading ? (
                 <>
                   <p>Log in to track your streaks, points and guess history</p>
                   <button
