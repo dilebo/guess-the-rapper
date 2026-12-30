@@ -26,7 +26,9 @@ function getPoints(guessCount) {
 function RapperPic({name}) {
   const photoOverrides = {
     "The Notorious B.I.G." : "https://thumb.wikimedia.org/wikipedia/en/thumb/8/8c/Biggie_Smalls_1997.jpg/250px-Biggie_Smalls_1997.jpg",
-    "Dr. Dre" : "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Dr._Dre_in_2026_%28cropped%29_2.jpg/250px-Dr._Dre_in_2026_%28cropped%29_2.jpg"
+    "Dr. Dre" : "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Dr._Dre_in_2026_%28cropped%29_2.jpg/250px-Dr._Dre_in_2026_%28cropped%29_2.jpg",
+    "Foxy Brown" : "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Foxy_Brown_backstage.png/250px-Foxy_Brown_backstage.png",
+    "Ransom" : "https://static.wikia.nocookie.net/nickiminaj/images/7/7e/Ransom.jpg/revision/latest?cb=20120430160756"
   }
 
   const [src, setSrc] = useState(photoOverrides[name] || null)
@@ -40,6 +42,23 @@ function RapperPic({name}) {
     "The Notorious B.I.G.": "The Notorious B.I.G.",
     "Common" : "Common (rapper)",
     "Redman" : "Redman (rapper)",
+    "Scarface" : "Scarface (rapper)",
+    "Bow Wow" : "Bow Wow (rapper)",
+    "Wale" : "Wale (rapper)",
+    "Gunna" : "Gunna (rapper)",
+    "Offset" : "Offset (rapper)",
+    "Takeoff" : "Takeoff (rapper)",
+    "Eve" : "Eve (rapper)",
+    "Noname" : "Noname (rapper)",
+    "M.I.A." : "M.I.A (rapper)",
+    "Malice" : "Malice (rapper)",
+    "Ka" : "Ka (rapper)",
+    "Evidence" : "Evidence (musician)",
+    "Saba" : "Saba (rapper)",
+    "Bas" : "Bas (rapper)",
+    "Griselda" : "Griselda Records",
+    "Atmosphere" : "Atmosphere (group)",
+    "Armand Hammer" : "Armand Hammer (group)",
   }
 
   useEffect(() => {
@@ -128,6 +147,7 @@ export default function RapperGame({ user, profile, onScoreSaved}) {
     const [shareMessage, setShareMessage] = useState('')
     const [showResult, setShowResult] = useState(false)
     const [showHelp, setShowHelp] = useState(false)
+    const [statsMessage, setStatsMessage] = useState('')
 
     async function submitScore(points, guessCount, playedOn) {
     const {error} = await supabase.from('scores').upsert(
@@ -202,6 +222,19 @@ export default function RapperGame({ user, profile, onScoreSaved}) {
   function makeGuesses(rapper) {
     setGuesses([rapper, ...guesses])
     setSearch('')
+
+    const isStatsMatch = 
+      rapper.albums === target.albums &&
+      rapper.debut === target.debut &&
+      rapper.gender === target.gender &&
+      rapper.alive === target.alive &&
+      rapper.type === target.type &&
+
+    setStatsMessage(
+      isStatsMatch && rapper.name !== target.name 
+        ?  'All stats match, but that is not the artist.'
+        : ''
+    )
   }
 
   function newGame() {
@@ -209,12 +242,14 @@ export default function RapperGame({ user, profile, onScoreSaved}) {
     setGuesses([])
     setSearch('')
     setIsPractice(true)
+    setStatsMessage('')
   }
 
   function backToDaily() {
     setTarget(getDailyRapper())
     setGuesses(loadDailyGuesses())
     setIsPractice(false)
+    setStatsMessage('')
   }
 
   function buildShareText() {
@@ -303,6 +338,8 @@ export default function RapperGame({ user, profile, onScoreSaved}) {
               </div>
             </div>
           )}
+
+          {statsMessage && <p className='auth-message'>{statsMessage}</p>}
 
           {guesses.length > 0 && (
             <div className='board'>
