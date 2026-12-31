@@ -228,7 +228,7 @@ export default function RapperGame({ user, profile, onScoreSaved}) {
       rapper.debut === target.debut &&
       rapper.gender === target.gender &&
       rapper.alive === target.alive &&
-      rapper.type === target.type &&
+      rapper.type === target.type
 
     setStatsMessage(
       isStatsMatch && rapper.name !== target.name 
@@ -402,6 +402,11 @@ export default function RapperGame({ user, profile, onScoreSaved}) {
               <li>
                 <strong>Debut:</strong> the year they released their first
                 studio album, not their first song or mixtape.
+              </li>
+              <li>
+                <strong>Alive:</strong> if the artist is alive or has passed. In 
+                cases where at least one member of the group is alive it is counted
+                as the group being "alive".
               </li>
               <li>
                 <strong>Type:</strong> solo artist, duo or group. Members

@@ -11,6 +11,8 @@ export default function App () {
   const [leaderboard, setLeaderBoard] = useState([])
   const [user, setUser] = useState(null)
   const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [authMode, setAuthMode] = useState('login') // 'login' | 'signup'
   const [authMessage, setAuthMessage] = useState('')
   const [profile, setProfile] = useState(null)
   const [usernameInput, setUsernameInput] = useState('')
@@ -124,15 +126,33 @@ export default function App () {
     setProfileMessage('')
   }
 
-  async function sendMagicLink(e) {
-    e.preventDefault()
-    const { error } = await supabase.auth.signInWithOtp({
-      email: email.trim(),
-      options: { emailRedirectTo: window.location.origin },
+  async function signInWithGoogle() {
+    const {error} = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: window.location.origin },
     })
-    setAuthMessage(
-      error ? 'Could not send the link. Try again' : 'Check your email for the login link.'
-    )
+    if (error) setAuthMessage('Could not start Google sign-in. Try again.')
+  }
+
+  async function handleEmailAuth(e) {
+    e.preventDefault()
+    setAuthMessage('')
+
+    const { error } = authMode === 'signup'
+      ? await supabase.auth.signUp({ email: email.trim(), password })
+      : await supabase.auth.signInWithPassword({ email: email.trim(), password })
+
+    if (error) {
+      setAuthMessage(
+        error.message === 'Invalid login credentials'
+          ? 'Wrong email or password'
+          : error.message
+      )
+      return
+    }
+
+    setPassword('')
+    setShowAuth(false)
   }
 
   async function signOut() {
@@ -467,17 +487,48 @@ export default function App () {
                   <button onClick={signOut}>Log out</button>
                 </div>
                 ) : (
-                  <form className="auth-form" onSubmit={sendMagicLink}>
-                    <input
-                      type="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="Email for login link"
-                      required
-                    />
-                    <button type="submit">Log in</button>
-                    {authMessage && <p>{authMessage}</p>}
-                  </form>
+                  <div className='auth-formm'>
+                    <button type='button' onClick={signInWithGoogle}>
+                      Continue with Google
+                    </button>
+
+                    <p>or</p>
+
+                    <form onSubmit={handleEmailAuth}>
+                      <input type="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder='Email'
+                        required 
+                      />
+                      <input type="password"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        placeholder='Password'
+                        minLength={6}
+                        required 
+                      />
+
+                      <button type='submit'>
+                        {authMode === 'signup' ? 'Create account' : 'Log in'}
+                      </button>
+                    </form>
+
+                    <button 
+                      type='button'
+                      onClick={() => {
+                        setAuthMode(authMode === 'signup' ? 'login' : 'signup')
+                        setAuthMessage('')
+                      }}
+                    >
+                      {authMode === 'signup'
+                        ? 'Already have an account? Log in'
+                        : 'New here? Create account'
+                      }
+                    </button>
+                    
+                      {authMessage && <p>{authMessage}</p>}
+                  </div>
                 )}
 
             </div>
