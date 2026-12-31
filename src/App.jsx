@@ -465,7 +465,7 @@ export default function App () {
                 {'\u2715'}
               </button>
 
-              <h2>{user ? 'Your account' : 'Log in'}</h2>
+              <h2>{user ? 'Your account' : 'Sign in'}</h2>
 
               {user ? (
                 <div className="auth-bar">
@@ -488,46 +488,54 @@ export default function App () {
                 </div>
                 ) : (
                   <div className='auth-formm'>
-                    <button type='button' onClick={signInWithGoogle}>
-                      Continue with Google
-                    </button>
-
-                    <p>or</p>
-
                     <form onSubmit={handleEmailAuth}>
+                      <label>Email</label>
                       <input type="email"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        placeholder='Email'
-                        required 
+                        required
                       />
+                      <label>Password</label>
                       <input type="password"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
-                        placeholder='Password'
-                        minLength={6}
-                        required 
+                        required
                       />
 
-                      <button type='submit'>
-                        {authMode === 'signup' ? 'Create account' : 'Log in'}
+                      {authMessage && <p className='auth-error'>{authMessage}</p>}
+
+                      <button type='submit' className='auth-primary'>
+                        {authMode === 'signup' ? 'Create Account' : 'Sign In'}
                       </button>
                     </form>
 
-                    <button 
+                    <div className='auth-divider'>
+                      <span>
+                        {authMode === 'signup'
+                          ? 'Already have an account?'
+                          : "Don't have an account?"
+                        }
+                      </span>
+                    </div>
+
+                    <button
                       type='button'
+                      className='auth-secondary'
                       onClick={() => {
-                        setAuthMode(authMode === 'signup' ? 'login' : 'signup')
+                        setAuthMode(authMode === 'signup' ? 'login' : 'signup') 
                         setAuthMessage('')
                       }}
                     >
-                      {authMode === 'signup'
-                        ? 'Already have an account? Log in'
-                        : 'New here? Create account'
-                      }
+                      {authMode === 'signup' ? 'Sign In' : 'Sign-up for Free'}
                     </button>
-                    
-                      {authMessage && <p>{authMessage}</p>}
+
+                    <button
+                      type='button'
+                      className='auth-google'
+                      onClick={signInWithGoogle}
+                    >
+                      Continue with Google
+                    </button>
                   </div>
                 )}
 
